@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\HotelBooking;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Hotel;
 use Illuminate\Support\Facades\Storage;
 
 class HotelBookingController extends Controller
@@ -14,7 +15,8 @@ class HotelBookingController extends Controller
      */
     public function create($hotel_id)
     {
-        return view('user.hotel_booking', compact('hotel_id'));
+        $hotel = Hotel::findOrFail($hotel_id);
+        return view('user.hotel_booking', compact('hotel'));
     }
 
     /**

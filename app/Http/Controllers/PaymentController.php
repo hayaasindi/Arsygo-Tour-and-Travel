@@ -67,5 +67,33 @@ Mohon dicek bukti pembayaran saya ya.
 
         return $pdf->download('invoice-'.$data['nama'].'.pdf');
     }
+    public function openTripInvoice()
+    {
+        if (!session()->has('ot_payment_data')) {
+            return redirect()->route('home');
+        }
+
+        $data = session('ot_payment_data');
+
+        $pdf = Pdf::loadView('user.openTrip_invoice', compact('data'));
+
+        return $pdf->download('invoice-opentrip-'.$data['nama'].'.pdf');
+    }
+    public function storeOpenTripSession(Request $request)
+    {
+        session(['ot_payment_data' => [
+            'nama'            => $request->nama,
+            'telepon'         => $request->telepon,
+            'email'           => $request->email ?? '-',
+            'nama_trip'       => $request->nama_trip,
+            'tanggal'         => $request->tanggal,
+            'jumlah_peserta'  => $request->jumlah_peserta,
+            'harga_per_orang' => $request->harga_per_orang,
+            'total_bayar'     => $request->total_bayar,
+            'catatan'         => $request->catatan ?? '',
+        ]]);
+
+        return response()->json(['success' => true]);
+    }
 }
 

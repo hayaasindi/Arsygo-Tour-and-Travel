@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Ubah warna teks Arsygo jadi hitam
             if (navLogo) {
-                navLogo.classList.add("text-black");
+                navLogo.classList.add("text-[#e3d8c6]");
                 navLogo.classList.remove("text-white");
             }
         } else {
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // Balikin warna Arsygo jadi putih
             if (navLogo) {
                 navLogo.classList.add("text-white");
-                navLogo.classList.remove("text-black");
+                navLogo.classList.remove("text-[#e3d8c6]");
             }
         }
     });

@@ -46,7 +46,7 @@
 <!-- hero section gambar dan tulisan -->
 <section class="relative h-[500px] flex items-center justify-center text-center overflow-hidden">
   <!-- Gambar -->
-  <img src="{{ asset('img/caurasel3.png') }}" 
+  <img src="{{ asset('img/pangalengan.jpg') }}" 
        alt="Private Trip Pangalengan"
        class="absolute inset-0 w-full h-full object-cover" />
 
@@ -114,27 +114,27 @@
     $destinations = [
       [
         'name' => 'Nimo Highland Resort',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/pngp1.jpg'
       ],
       [
         'name' => 'Sunrise Point Cukul',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/pngp2.jpg'
       ],
       [
         'name' => 'Taman Langit',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/pngp3.jpg'
       ],
       [
         'name' => 'Kebun Teh Nuansa Riung Gunung',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/pngp4.jpg'
       ],
       [
         'name' => 'Situ Cileunca',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/pngp5.jpg'
       ],
       [
         'name' => 'Rumah Pengabdi Setan',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/pngp6.jpg'
       ],
     ];
   @endphp

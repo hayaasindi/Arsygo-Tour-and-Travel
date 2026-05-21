@@ -1,4 +1,4 @@
-@section('content')
+<!-- @section('content')
 @vite(['resources/css/user/home.css','resources/js/home.js','resources/css/header.css'])
 
 @php
@@ -82,4 +82,4 @@
 
 </div>
 
-
+ -->

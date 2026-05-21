@@ -90,8 +90,9 @@
         <span class="bg-green-100 text-green-700 font-semibold px-4 py-2 rounded-lg text-sm">
           AVAILABLE 2 SLOT!!
         </span>
-        <a href="#" class="bg-[#d39932] hover:bg-[#F9A825] text-white font-semibold px-4 py-2 rounded-lg text-sm">
-          View Details
+        <a onclick="openPopup()" href="javascript:void(0)" 
+          class="bg-[#d39932] hover:bg-[#F9A825] text-white font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer">
+            View Details
         </a>
       </div>
     </div>
@@ -116,83 +117,121 @@
 </div>
 
 
-            <!-- Popup -->
-            <div id="popup" class="fixed inset-0 hidden items-center justify-center shadow-md z-50">
-                <div class="bg-white rounded-2xl shadow-lg p-6 w-[600px] relative max-h-[95vh] overflow-y-auto border-10 border-yellow-500">
-                    
-                    <!-- Tombol close -->
-                    <button onclick="closePopup()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-xl font-bold">✕</button>
-
-                    <!-- Header -->
-                    <h2 class="text-center text-2xl font-extrabold text-yellow-600 mb-2">1 DAY TRIP</h2>
-                    <p class="text-center font-semibold text-lg mb-4">Paket Wisata Bandung</p>
-
-                    <!-- Gambar -->
-                    <div class="rounded-lg overflow-hidden mb-3">
-                        <img src="{{ asset('img/card-wisata.png') }}" alt="Bandung" class="w-full h-60 object-cover">
-                    </div>
-
-                    <!-- Tanggal -->
-                    <div class="flex items-center justify-center text-gray-600 text-sm mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        20 September 2025
-                    </div>
-
-                    <!-- Jadwal -->
-                    <h3 class="text-lg font-bold mb-2 text-left">Jadwal Open Trip</h3>
-                    <ul class="space-y-3 text-sm text-gray-700 leading-relaxed text-left">
-                        <ul class="space-y-3 text-sm text-gray-700 leading-relaxed">
-                            <li>
-                                <span class="font-bold text-yellow-600">⏰ Pagi – Eksplor Ikonik Bandung</span><br>
-                                08.00 – 09.00 → Meeting point / Penjemputan peserta<br>
-                                09.00 – 10.30 → Gedung Sate Explore museum & foto di ikon kota Bandung.<br>
-                                10.30 – 11.30 → Jalan santai ke area sekitar (bisa sekalian lewat Taman Lansia / Gasibu).
-                            </li>
-                            <li>
-                                <span class="font-bold text-yellow-600">⏰ Siang – Wisata Religi & Kuliner</span><br>
-                                11.30 – 12.30 → Masjid Raya Jawa Barat (Alun-Alun Bandung) Shalat Dzuhur & menikmati area Alun-Alun.<br>
-                                12.30 – 13.30 → Makan siang di Pandan Wangi (makanan Sunda autentik) atau Bu Imas (cocok untuk pecinta pedas).
-                            </li>
-                            <li>
-                                <span class="font-bold text-yellow-600">⏰ Sore – Heritage Walk</span><br>
-                                13.30 – 15.30 → Jalan Braga, Menikmati suasana heritage, foto-foto, ngopi cantik di Braga Permai / café sekitar.<br>
-                                15.30 – 16.30 → Menuju Paris Van Java Mall (PVJ), Shopping ringan, kuliner, atau sekadar window shopping di mall hits Bandung.
-                            </li>
-                            <li>
-                                <span class="font-bold text-yellow-600">⏰ Malam – Kuliner Penutup</span><br>
-                                18.30 – 19.30 → Makan malam di Bakso Solo Samrat (bakso jumbo & mie).<br>
-                                19.30 – 20.00 → Penutupan trip & kembali ke meeting point.
-                            </li>
-                        </ul>
-                        
-                    <!-- Status -->
-                    <p class="text-center text-emerald-600 font-bold mt-4">AVAILABLE 2 SLOT!!</p>
-
-                    <!-- Tombol -->
-                    <div class="flex justify-center mt-4">
-                        <a href="{{ route('formulir.create') }}" class="#d39932 text-white font-bold py-2 px-6 rounded-lg hover:bg-yellow-600 transition">
-                            Daftar Sekarang
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             <script>
                 function openPopup() {
                     const popup = document.getElementById('popup');
                     popup.classList.remove('hidden');
                     popup.classList.add('flex');
+                    document.body.style.overflow = 'hidden'; // cegah scroll halaman
                 }
+                function closePopup() {
                     const popup = document.getElementById('popup');
                     popup.classList.add('hidden');
                     popup.classList.remove('flex');
-                function closePopup() {
-                    document.getElementById('popup').classList.add('hidden');
+                    document.body.style.overflow = '';
                 }
+                // Tutup popup kalau klik di luar card
+                document.getElementById('popup').addEventListener('click', function(e) {
+                    if (e.target === this) closePopup();
+                });
             </script>
+
+          {{-- Popup Open Trip --}}
+          <div id="popup" class="fixed inset-0 hidden items-center justify-center z-50 bg-black/50 p-4">
+              <div class="bg-white rounded-2xl shadow-xl w-full max-w-[540px] overflow-hidden flex flex-col max-h-[95vh]">
+
+                  {{-- Hero Image --}}
+                  <div class="relative flex-shrink-0">
+                      <img src="{{ asset('img/bandung.png') }}" alt="Bandung" class="w-full h-48 object-cover">
+                      <span class="absolute top-3 left-3 bg-[#d39932] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                          1 Day Trip
+                      </span>
+                      <button onclick="closePopup()"
+                          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/35 hover:bg-black/60 flex items-center justify-center text-white transition text-sm">
+                          ✕
+                      </button>
+                      <span class="absolute bottom-3 right-3 bg-green-600 text-white text-[10px] font-bold px-3 py-1 rounded-full">
+                          2 Slot Tersisa
+                      </span>
+                  </div>
+
+                  {{-- Body --}}
+                  <div class="overflow-y-auto px-6 py-5 flex-1">
+
+                      {{-- Judul & Meta --}}
+                      <h2 class="text-lg font-bold text-[#225d65] mb-1">One Day Trip Bandung</h2>
+                      <div class="flex items-center gap-4 text-xs text-gray-400 mb-4">
+                          <span class="flex items-center gap-1">
+                              <svg class="w-3.5 h-3.5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                              Sabtu, 20 September 2025
+                          </span>
+                      </div>
+
+                      {{-- Destinasi --}}
+                      <p class="text-[10px] font-bold uppercase tracking-widest text-[#225d65] mb-3 flex items-center gap-2 after:flex-1 after:h-px after:bg-gray-100">Destinasi</p>
+                      <div class="flex flex-col mb-5">
+                          @foreach([
+                              ['Gedung Sate', 'Ikon kota Bandung'],
+                              ['Alun-Alun Bandung & Masjid Raya Jabar', ''],
+                              ['Pandan Wangi', 'Makan siang masakan Sunda'],
+                              ['Jalan Braga', 'Heritage walk & ngopi'],
+                              ['Paris Van Java Mall', 'Mall legend di Bandung'],
+                              ['Braga', 'Jalan-jalan & kuliner malam'],
+                          ] as $i => [$place, $sub])
+                          <div class="flex items-start gap-3 py-1.5">
+                              <div class="flex flex-col items-center w-4 flex-shrink-0">
+                                  <div class="w-2.5 h-2.5 rounded-full bg-[#d39932] outline outline-1 outline-[#d39932] outline-offset-1 mt-1 flex-shrink-0"></div>
+                                  @if(!$loop->last)
+                                  <div class="w-px flex-1 bg-[#e5d9c3] min-h-[16px]"></div>
+                                  @endif
+                              </div>
+                              <div class="pb-1">
+                                  <p class="text-sm font-semibold text-gray-800">{{ $place }}</p>
+                                  @if($sub)
+                                  <p class="text-xs text-gray-400">{{ $sub }}</p>
+                                  @endif
+                              </div>
+                          </div>
+                          @endforeach
+                      </div>
+
+                      <hr class="border-gray-100 mb-4">
+
+                      {{-- Harga --}}
+                      <div class="bg-amber-50 border border-yellow-200 rounded-xl px-4 py-3 mb-4 flex items-center justify-between">
+                          <div>
+                              <p class="text-xl font-bold text-[#d39932]">Rp 250.000</p>
+                              <p class="text-[11px] text-gray-400 mt-0.5">per orang · sudah termasuk pajak</p>
+                          </div>
+                      </div>
+
+                      {{-- Include & Exclude --}}
+                      <p class="text-[10px] font-bold uppercase tracking-widest text-[#225d65] mb-3 flex items-center gap-2 after:flex-1 after:h-px after:bg-gray-100">Include & Exclude</p>
+                      <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-gray-600">
+                          <span class="flex items-center gap-1.5"><span class="text-green-600 font-bold">✓</span> Transport AC</span>
+                          <span class="flex items-center gap-1.5"><span class="text-[#ae5238] font-bold">✗</span> Penginapan</span>
+                          <span class="flex items-center gap-1.5"><span class="text-green-600 font-bold">✓</span> Makan siang</span>
+                          <span class="flex items-center gap-1.5"><span class="text-[#ae5238] font-bold">✗</span> Makan malam</span>
+                          <span class="flex items-center gap-1.5"><span class="text-green-600 font-bold">✓</span> Guide lokal</span>
+                          <span class="flex items-center gap-1.5"><span class="text-[#ae5238] font-bold">✗</span> Pengeluaran pribadi</span>
+                          <span class="flex items-center gap-1.5"><span class="text-green-600 font-bold">✓</span> Air minum & Snack</span>
+                          
+                      </div>
+                  </div>
+
+                  {{-- Footer --}}
+                  <div class="flex gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+                      <button onclick="closePopup()"
+                          class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-500 hover:bg-gray-50 transition">
+                          Tutup
+                      </button>
+                      <a href="{{ route('formulir.create') }}"
+                          class="flex-[2] py-2.5 rounded-xl bg-[#d39932] hover:bg-[#1a474e] text-white text-sm font-bold text-center transition">
+                          Daftar Sekarang
+                      </a>
+                  </div>
+              </div>
+          </div>
 
     
             

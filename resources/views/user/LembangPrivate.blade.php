@@ -139,15 +139,15 @@
       ],
       [
         'name' => 'Dusun Bambu',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/lmbp8.jpg'
       ],
       [
         'name' => 'The Ranch - Sari Ater',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/lmbp9.jpg'
       ],
       [
         'name' => 'Mini Mania',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/lmbp10.jpg'
       ],
     ];
   @endphp

@@ -46,7 +46,7 @@
 <!-- hero section gambar dan tulisan -->
 <section class="relative h-[500px] flex items-center justify-center text-center overflow-hidden">
   <!-- Gambar -->
-  <img src="{{ asset('img/caurasel3.png') }}" 
+  <img src="{{ asset('img/ciwidey.jpg') }}" 
        alt="Private Trip Ciwidey"
        class="absolute inset-0 w-full h-full object-cover" />
 
@@ -115,15 +115,15 @@
     $destinations = [
       [
         'name' => 'Kawah Putih',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/cwdp1.jpg'
       ],
       [
         'name' => 'Glamping Lakeside',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/cwdp2.jpg'
       ],
       [
         'name' => 'Kebun Teh Rancabali',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/cwdp3.jpg'
       ],
     ];
   @endphp

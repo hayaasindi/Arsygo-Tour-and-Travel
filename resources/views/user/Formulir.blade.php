@@ -1,81 +1,486 @@
-{{-- resources/views/user/formulir.blade.php --}}
+{{-- resources/views/user/Formulir.blade.php --}}
 
 
-@section('content')
-@vite(['resources/css/user/home.css','resources/js/home.js','resources/css/header.css']) 
 
-<div class="min-h-screen bg-gradient-to-b from-white to-yellow-100 flex items-center justify-center px-6 py-10">
-    <div class="bg-white rounded-2xl shadow-lg w-full max-w-2xl p-8">
-        
-        <!-- Header -->
-        <div class="flex items-center mb-6">
-            <a href="{{ route('PaketWisata') }}" class="mr-3 text-gray-700 hover:text-black">
-                ←
-            </a>
-            <h1 class="text-xl font-extrabold text-center w-full">Formulir Pemesanan Open Trip</h1>
+@vite(['resources/css/user/home.css','resources/js/home.js','resources/css/header.css'])
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+* { box-sizing: border-box; }
+
+.multistep-wrapper {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    background: #e3d8c6;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+}
+
+.multistep-shell {
+    display: flex;
+    width: 100%;
+    max-width: 820px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    min-height: 600px;
+}
+
+/* ─── SIDEBAR ─── */
+.ms-sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: #225d65;
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+.ms-brand { font-size: 22px; font-weight: 700; color: #d39932; letter-spacing: -0.5px; margin-bottom: 0.25rem; }
+.ms-brand-sub { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2.5rem; }
+.step-list { display: flex; flex-direction: column; gap: 0; }
+.step-item { display: flex; align-items: flex-start; gap: 12px; position: relative; }
+.step-left { display: flex; flex-direction: column; align-items: center; width: 32px; flex-shrink: 0; }
+.step-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; transition: all 0.35s ease; position: relative; z-index: 1; }
+.step-circle.pending { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); border: 1.5px solid rgba(255,255,255,0.2); }
+.step-circle.active { background: #d39932; color: #1a1a1a; box-shadow: 0 0 0 4px rgba(211,153,50,0.25); }
+.step-circle.done { background: #2a9d8f; color: #fff; }
+.step-connector { width: 2px; height: 36px; background: rgba(255,255,255,0.12); margin: 2px 0; transition: background 0.35s ease; }
+.step-connector.done { background: #2a9d8f; }
+.step-text { padding-top: 6px; }
+.step-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.45); transition: color 0.35s ease; line-height: 1.3; }
+.step-name.active { color: #fff; }
+.step-name.done { color: rgba(255,255,255,0.7); }
+.step-desc { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+/* ─── MAIN ─── */
+.ms-main { flex: 1; padding: 2.5rem 2rem; overflow: hidden; display: flex; flex-direction: column; }
+.ms-section { display: none; animation: fadeIn 0.3s ease; }
+.ms-section.active { display: flex; flex-direction: column; flex: 1; }
+@keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+.ms-heading { font-size: 22px; font-weight: 700; color: #225d65; margin-bottom: 4px; }
+.ms-sub { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+
+/* ─── TRIP SUMMARY ─── */
+.trip-summary {
+    display: flex; align-items: center; gap: 12px;
+    background: #f5f0e8; border: 1px solid #e8d9be;
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 1.25rem;
+}
+.trip-thumb { width: 48px; height: 48px; border-radius: 8px; background: #225d65; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.trip-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.trip-info-title { font-size: 14px; font-weight: 700; color: #225d65; }
+.trip-info-meta { font-size: 12px; color: #ae5238; font-weight: 600; margin-top: 2px; }
+
+/* ─── FORM ─── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-grid.full { grid-template-columns: 1fr; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 600; color: #555; letter-spacing: 0.03em; text-transform: uppercase; }
+.field input, .field select, .field textarea { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e0e0e0; background: #fafafa; color: #1a1a1a; width: 100%; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #225d65; box-shadow: 0 0 0 3px rgba(34,93,101,0.1); background: #fff; }
+.field textarea { resize: none; height: 72px; }
+.harga-hint { margin-top: 6px; font-size: 12px; color: #888; display: flex; align-items: center; justify-content: space-between; }
+.harga-hint .total-live { color: #d39932; font-weight: 700; font-size: 13px; }
+
+/* ─── BUTTONS ─── */
+.btn-row { display: flex; gap: 10px; margin-top: auto; padding-top: 1.5rem; }
+.btn-primary { flex: 1; background: #225d65; color: #fff; border: none; border-radius: 12px; padding: 12px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.btn-primary:hover { background: #1a474e; transform: translateY(-1px); }
+.btn-secondary { flex: 1; background: transparent; color: #666; border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 12px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s, border-color 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-secondary:hover { background: #f5f5f5; border-color: #ccc; }
+.btn-green { flex: 1; background: #25D366; color: #fff; border: none; border-radius: 12px; padding: 12px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-green:hover { background: #1ebe5b; transform: translateY(-1px); }
+
+.error-msg { background: #fff0f0; border: 1px solid #f5c0c0; color: #c0392b; border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; display: none; align-items: center; gap: 8px; }
+
+/* ─── INVOICE ─── */
+.alert-info { background: #fff8e8; border: 1px solid #f5d98a; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #7a5c00; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.invoice-card { background: #f8fbfb; border: 1.5px solid #e0eded; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 14px; }
+.invoice-title { font-size: 12px; font-weight: 700; color: #225d65; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.invoice-title::after { content: ''; flex: 1; height: 1px; background: #e0eded; }
+.inv-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed #eee; }
+.inv-row:last-of-type { border-bottom: none; }
+.inv-row .inv-key { color: #888; }
+.inv-row .inv-val { color: #1a1a1a; font-weight: 500; }
+.inv-total { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0; border-top: 2px dashed #e0eded; margin-top: 6px; }
+.inv-total-label { font-size: 13px; font-weight: 600; color: #225d65; }
+.inv-total-amount { font-size: 20px; font-weight: 700; color: #d39932; }
+.dl-btn { display: flex; align-items: center; gap: 8px; width: 100%; background: #fff; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 10px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 500; color: #444; cursor: pointer; text-decoration: none; transition: border-color 0.2s, background 0.2s; margin-bottom: 14px; }
+.dl-btn:hover { border-color: #225d65; background: #f0f9f9; color: #225d65; }
+.qris-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.qris-box { border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 10px; text-align: center; flex-shrink: 0; }
+.qris-box img { width: 110px; height: 110px; object-fit: contain; border-radius: 6px; display: block; }
+.qris-label { font-size: 11px; color: #888; margin-top: 6px; }
+.upload-box { flex: 1; border: 1.5px dashed #cdd8d8; border-radius: 12px; padding: 14px; text-align: center; background: #f8fbfb; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.upload-box:hover { border-color: #225d65; background: #f0f9f9; }
+.upload-icon { width: 36px; height: 36px; border-radius: 50%; background: #e0f0ee; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+.upload-text { font-size: 12px; color: #888; line-height: 1.5; }
+.upload-text strong { color: #225d65; display: block; font-size: 13px; }
+#bukti-name { font-size: 11px; color: #225d65; margin-top: 6px; display: block; word-break: break-all; }
+
+/* ─── STEP 3 ─── */
+.success-ring { width: 64px; height: 64px; border-radius: 50%; background: #e6f7f5; border: 3px solid #2a9d8f; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; animation: pop 0.4s ease; }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 80% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+.confirm-card { background: #f8fbfb; border: 1.5px solid #e0eded; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1rem; font-size: 13px; }
+.wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #25D366; color: #fff; border: none; border-radius: 12px; padding: 13px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.15s; }
+.wa-btn:hover { background: #1ebe5b; transform: translateY(-1px); }
+
+@media (max-width: 640px) {
+    .multistep-shell { flex-direction: column; }
+    .ms-sidebar { width: 100%; flex-direction: row; padding: 1rem 1.25rem; overflow-x: auto; }
+    .ms-brand, .ms-brand-sub { display: none; }
+    .step-list { flex-direction: row; gap: 0; align-items: center; }
+    .step-left { flex-direction: row; width: auto; align-items: center; }
+    .step-connector { width: 28px; height: 2px; margin: 0 2px; }
+    .step-text { display: none; }
+    .form-grid { grid-template-columns: 1fr; }
+    .qris-row { flex-direction: column; }
+}
+</style>
+
+<div class="multistep-wrapper">
+<div class="multistep-shell">
+
+    {{-- ─── SIDEBAR ─── --}}
+    <div class="ms-sidebar">
+        <div class="ms-brand">ArsyGo</div>
+        <div class="ms-brand-sub">Open Trip</div>
+        <div class="step-list">
+            <div class="step-item">
+                <div class="step-left">
+                    <div class="step-circle active" id="sc1">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="step-connector" id="conn1"></div>
+                </div>
+                <div class="step-text">
+                    <div class="step-name active" id="sl1">Pendaftaran</div>
+                    <div class="step-desc">Data diri peserta</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-left">
+                    <div class="step-circle pending" id="sc2">2</div>
+                    <div class="step-connector" id="conn2"></div>
+                </div>
+                <div class="step-text">
+                    <div class="step-name" id="sl2">Pembayaran</div>
+                    <div class="step-desc">Invoice & transfer</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-left">
+                    <div class="step-circle pending" id="sc3">3</div>
+                </div>
+                <div class="step-text">
+                    <div class="step-name" id="sl3">Konfirmasi</div>
+                    <div class="step-desc">Via WhatsApp</div>
+                </div>
+            </div>
         </div>
+    </div>
 
-        <!-- Gambar Paket -->
-        <div class="w-full mb-6">
-            <img src="{{ asset('img/card-wisata.png') }}" 
-                 alt="1 Day Trip Bandung" 
-                 class="rounded-xl w-full h-40 object-cover shadow-md">
-            <p class="text-center font-bold text-lg mt-2">1 Day Trip Bandung</p>
-        </div>
+    {{-- ─── MAIN ─── --}}
+    <div class="ms-main">
 
-        <!-- Form -->
-        <form action="{{ route('formulir.store') }}" method="POST" class="space-y-5">
-            @csrf
+        {{-- ═══ STEP 1: PENDAFTARAN ═══ --}}
+        <div class="ms-section active" id="step1">
+            <div class="ms-heading">Pendaftaran</div>
+            <div class="ms-sub">Isi data diri untuk mendaftar open trip ini</div>
 
-            <!-- Nama Lengkap -->
-            <div>
-                <label class="block font-semibold mb-1">Nama Lengkap</label>
-                <input type="text" name="nama" placeholder="Contoh: Azka Hanifa" required
-                       class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:outline-none">
-            </div>
-
-            <!-- Nomor Telepon -->
-            <div>
-                <label class="block font-semibold mb-1">Nomor Telepon</label>
-                <input type="text" name="telepon" placeholder="Contoh: 62812345678" required
-                       class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:outline-none">
-            </div>
-
-            <!-- Email -->
-            <div>
-                <label class="block font-semibold mb-1">Email</label>
-                <input type="email" name="email" placeholder="Masukkan email" required
-                       class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:outline-none">
-            </div>
-
-            <!-- Jumlah Peserta & Tanggal -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block font-semibold mb-1">Jumlah Peserta</label>
-                    <input type="number" name="jumlah_peserta" placeholder="Contoh: 2" required
-                           class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:outline-none">
+            {{-- Info trip yang dipilih --}}
+            <div class="trip-summary">
+                <div class="trip-thumb">
+                    <img src="{{ asset('img/bandung.png') }}" alt="Bandung"
+                         onerror="this.style.display='none'">
                 </div>
                 <div>
-                    <label class="block font-semibold mb-1">Tanggal Keberangkatan</label>
-                    <input type="date" name="tanggal" required
-                           class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:outline-none">
+                    <div class="trip-info-title">One Day Trip Bandung</div>
+                    <div class="trip-info-meta">Sabtu, 20 September 2025 &nbsp;·&nbsp; Rp 250.000/orang</div>
                 </div>
             </div>
 
-            <!-- Catatan Tambahan -->
-            <div>
-                <label class="block font-semibold mb-1">Catatan Tambahan</label>
-                <textarea name="catatan" placeholder="Optional"
-                          class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:outline-none"></textarea>
+            <div id="err1" class="error-msg">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                <span id="err1-text"></span>
             </div>
 
-            <!-- Tombol -->
-            <div class="text-center">
-                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-8 rounded-lg shadow-md transition">
-                    Submit
+            <div class="form-grid">
+                <div class="field">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="f-nama" placeholder="Nama Anda" autocomplete="name">
+                </div>
+                <div class="field">
+                    <label>Nomor Telepon</label>
+                    <input type="text" id="f-telp" placeholder="08xx-xxxx-xxxx" autocomplete="tel">
+                </div>
+            </div>
+
+            <div class="form-grid full">
+                <div class="field">
+                    <label>Email <span style="font-weight:400;color:#aaa">(opsional)</span></label>
+                    <input type="email" id="f-email" placeholder="email@contoh.com" autocomplete="email">
+                </div>
+            </div>
+
+            <div class="form-grid full">
+                <div class="field">
+                    <label>Jumlah Peserta</label>
+                    <input type="number" id="f-peserta" min="1" placeholder="Contoh: 2">
+                    <div class="harga-hint">
+                        <span>Rp 250.000 × <span id="peserta-live">0</span> orang</span>
+                        <span class="total-live" id="total-live">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-grid full">
+                <div class="field">
+                    <label>Catatan <span style="font-weight:400;color:#aaa">(opsional)</span></label>
+                    <textarea id="f-catatan" placeholder="Alergi makanan, kebutuhan khusus, dll..."></textarea>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" class="btn-secondary" onclick="history.back()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Kembali
+                </button>
+                <button type="button" class="btn-primary" onclick="goToStep2()">
+                    Lanjut ke Pembayaran
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </button>
             </div>
-        </form>
-    </div>
+        </div>
+
+        {{-- ═══ STEP 2: PEMBAYARAN ═══ --}}
+        <div class="ms-section" id="step2">
+            <div class="ms-heading">Pembayaran</div>
+            <div class="ms-sub">Selesaikan pembayaran lalu unggah buktinya</div>
+
+            <div class="alert-info">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                Harap lakukan pembayaran sebelum mengunggah bukti!
+            </div>
+
+            <div class="invoice-card">
+                <div class="invoice-title">Invoice Tagihan</div>
+                <div class="inv-row"><span class="inv-key">Nama</span><span class="inv-val" id="inv-nama">—</span></div>
+                <div class="inv-row"><span class="inv-key">Telepon</span><span class="inv-val" id="inv-telp">—</span></div>
+                <div class="inv-row"><span class="inv-key">Email</span><span class="inv-val" id="inv-email">—</span></div>
+                <div class="inv-row"><span class="inv-key">Trip</span><span class="inv-val">One Day Trip Bandung</span></div>
+                <div class="inv-row"><span class="inv-key">Tanggal</span><span class="inv-val">Sabtu, 20 September 2025</span></div>
+                <div class="inv-row"><span class="inv-key">Peserta</span><span class="inv-val" id="inv-peserta">—</span></div>
+                <div class="inv-row"><span class="inv-key">Harga/orang</span><span class="inv-val">Rp 250.000</span></div>
+                <div class="inv-total">
+                    <span class="inv-total-label">Total Tagihan</span>
+                    <span class="inv-total-amount" id="inv-total">—</span>
+                </div>
+            </div>
+
+            <a href="{{ route('opentrip.invoice') }}" class="dl-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                Download Invoice PDF
+                <span style="margin-left:auto;font-size:11px;color:#aaa">PDF</span>
+            </a>
+
+            <div class="qris-row">
+                <div class="qris-box">
+                    <img src="{{ asset('img/qris.jpg') }}" alt="QRIS ArsyGo"
+                         onerror="this.style.background='#f0f0f0';this.style.padding='20px'">
+                    <div class="qris-label">Scan QRIS</div>
+                </div>
+                <div class="upload-box" onclick="document.getElementById('f-bukti').click()">
+                    <div class="upload-icon">
+                        <svg width="18" height="18" fill="none" stroke="#225d65" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                    </div>
+                    <div class="upload-text">
+                        <strong>Unggah Bukti Pembayaran</strong>
+                        Klik untuk memilih file<br>JPG, PNG, PDF maks 5MB
+                    </div>
+                    <input type="file" id="f-bukti" style="display:none" accept="image/*,.pdf">
+                    <span id="bukti-name"></span>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" class="btn-secondary" onclick="goToStep(1)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Kembali
+                </button>
+                <button type="button" class="btn-green" onclick="goToStep3()">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.557 4.126 1.527 5.857L.057 23.986l6.307-1.447A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+                    Upload & Konfirmasi
+                </button>
+            </div>
+        </div>
+
+        {{-- ═══ STEP 3: KONFIRMASI ═══ --}}
+        <div class="ms-section" id="step3">
+            <div style="text-align:center; padding: 0.5rem 0 1.5rem;">
+                <div class="success-ring">
+                    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="ms-heading">Siap Konfirmasi!</div>
+                <div class="ms-sub" style="margin-bottom:0">Klik tombol di bawah untuk mengirim konfirmasi via WhatsApp</div>
+            </div>
+
+            <div class="confirm-card">
+                <div class="inv-row"><span class="inv-key">Nama</span><span class="inv-val" id="conf-nama">—</span></div>
+                <div class="inv-row"><span class="inv-key">Trip</span><span class="inv-val">One Day Trip Bandung</span></div>
+                <div class="inv-row"><span class="inv-key">Tanggal</span><span class="inv-val">Sabtu, 20 September 2025</span></div>
+                <div class="inv-row"><span class="inv-key">Peserta</span><span class="inv-val" id="conf-peserta">—</span></div>
+                <div class="inv-row"><span class="inv-key">Total</span><span class="inv-val" id="conf-total" style="color:#d39932;font-size:15px;font-weight:700">—</span></div>
+            </div>
+
+            <p style="font-size:12px; color:#888; margin-bottom:1rem; line-height:1.6; text-align:center">
+                WhatsApp akan terbuka dengan pesan konfirmasi yang sudah terisi otomatis.<br>
+                Lampirkan juga bukti pembayaran Anda.
+            </p>
+
+            <a id="wa-link" href="#" target="_blank" class="wa-btn">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.557 4.126 1.527 5.857L.057 23.986l6.307-1.447A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+                Buka WhatsApp & Konfirmasi
+            </a>
+
+            <div class="btn-row" style="padding-top:1rem">
+                <button type="button" class="btn-secondary" onclick="goToStep(2)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Kembali ke Pembayaran
+                </button>
+                <a href="{{ route('home') }}" class="btn-primary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Kembali ke Beranda
+                </a>
+            </div>
+        </div>
+
+    </div>{{-- end ms-main --}}
+</div>{{-- end multistep-shell --}}
 </div>
+
+<script>
+const HARGA_PER_ORANG = 250000; // ← sesuaikan atau ambil dari variabel PHP
+const WHATSAPP_NUMBER = '6281234567890'; // ← ganti nomor WA ArsyGo
+
+function fmt(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+
+document.getElementById('f-peserta').addEventListener('input', function() {
+    const p = parseInt(this.value) || 0;
+    document.getElementById('peserta-live').textContent = p;
+    document.getElementById('total-live').textContent = p > 0 ? fmt(p * HARGA_PER_ORANG) : 'Rp 0';
+});
+
+document.getElementById('f-bukti').addEventListener('change', function() {
+    document.getElementById('bukti-name').textContent = this.files[0] ? this.files[0].name : '';
+});
+
+const checkIcon = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+const stepIcons = [
+    `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+    `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`
+];
+
+function updateSidebar(active) {
+    for (let i = 1; i <= 3; i++) {
+        const sc = document.getElementById('sc' + i);
+        const sl = document.getElementById('sl' + i);
+        if (i < active) {
+            sc.className = 'step-circle done'; sc.innerHTML = checkIcon;
+            sl.className = 'step-name done';
+        } else if (i === active) {
+            sc.className = 'step-circle active'; sc.innerHTML = stepIcons[i-1];
+            sl.className = 'step-name active';
+        } else {
+            sc.className = 'step-circle pending'; sc.textContent = i;
+            sl.className = 'step-name';
+        }
+        if (i < 3) document.getElementById('conn' + i).className = 'step-connector' + (i < active ? ' done' : '');
+    }
+}
+
+function goToStep(n) {
+    document.querySelectorAll('.ms-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    updateSidebar(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToStep2() {
+    const nama  = document.getElementById('f-nama').value.trim();
+    const telp  = document.getElementById('f-telp').value.trim();
+    const p     = parseInt(document.getElementById('f-peserta').value);
+    const errEl = document.getElementById('err1');
+    const errTx = document.getElementById('err1-text');
+
+    if (!nama || !telp || !p || p < 1) {
+        errTx.textContent = 'Harap lengkapi nama, nomor telepon, dan jumlah peserta.';
+        errEl.style.display = 'flex';
+        return;
+    }
+    errEl.style.display = 'none';
+
+    const email   = document.getElementById('f-email').value.trim();
+    const catatan = document.getElementById('f-catatan').value.trim();
+    const total   = HARGA_PER_ORANG * p;
+
+    // ← Simpan ke session Laravel via fetch
+    fetch('{{ route("opentrip.session") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({
+            nama:             nama,
+            telepon:          telp,
+            email:            email,
+            nama_trip:        'One Day Trip Bandung', // nanti bisa dinamis
+            tanggal:          'Sabtu, 20 September 2025', // nanti bisa dinamis
+            jumlah_peserta:   p,
+            harga_per_orang:  HARGA_PER_ORANG,
+            total_bayar:      total,
+            catatan:          catatan
+        })
+    });
+
+    // Update invoice display
+    document.getElementById('inv-nama').textContent    = nama;
+    document.getElementById('inv-telp').textContent    = telp;
+    document.getElementById('inv-email').textContent   = email || '-';
+    document.getElementById('inv-peserta').textContent = p + ' orang';
+    document.getElementById('inv-total').textContent   = fmt(total);
+
+    goToStep(2);
+}
+
+function goToStep3() {
+    const nama  = document.getElementById('f-nama').value.trim();
+    const telp  = document.getElementById('f-telp').value.trim();
+    const p     = parseInt(document.getElementById('f-peserta').value);
+    const total = HARGA_PER_ORANG * p;
+
+    document.getElementById('conf-nama').textContent    = nama;
+    document.getElementById('conf-peserta').textContent = p + ' orang';
+    document.getElementById('conf-total').textContent   = fmt(total);
+
+    const pesan = encodeURIComponent(
+        `Halo ArsyGo! 👋\n\nSaya ingin konfirmasi pendaftaran *Open Trip*:\n\n` +
+        `📛 Nama     : ${nama}\n` +
+        `📞 Telepon  : ${telp}\n` +
+        `🗺️ Trip     : One Day Trip Bandung\n` +
+        `📅 Tanggal  : Sabtu, 20 September 2025\n` +
+        `👥 Peserta  : ${p} orang\n` +
+        `💰 Total    : ${fmt(total)}\n\n` +
+        `Saya telah melakukan pembayaran dan melampirkan buktinya. Mohon dikonfirmasi. Terima kasih! 🙏`
+    );
+
+    document.getElementById('wa-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${pesan}`;
+    goToStep(3);
+}
+</script>
 

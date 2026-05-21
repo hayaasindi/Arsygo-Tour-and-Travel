@@ -85,6 +85,10 @@ Route::get('/private-trip/form', [PrivateTripFormController::class, 'showForm'])
 Route::post('/private-trip/store', [PrivateTripFormController::class, 'store'])
     ->name('privateTripForm.store');
 
+Route::get('/payment/invoice-pdf', [PaymentController::class, 'invoice'])->name('payment.invoice');
+Route::get('/open-trip/invoice', [PaymentController::class, 'openTripInvoice'])->name('opentrip.invoice');
+Route::post('/open-trip/session', [PaymentController::class, 'storeOpenTripSession'])->name('opentrip.session');
+
 Route::get('/payment', [PaymentController::class, 'show'])->name('payment.show');
 Route::post('/payment/upload', [PaymentController::class, 'upload'])->name('payment.upload');
 Route::get('/payment/invoice-pdf', [PaymentController::class, 'invoice'])->name('payment.invoice');
@@ -95,7 +99,9 @@ Route::post('/hotel/{id}/payment/upload', [HotelBookingController::class, 'uploa
 
 Route::get('/kalender', [EventController::class, 'kalender'])->name('user.kalender');
 
-
+// USER HOTEL BOOKING
+    Route::get('/hotel/{hotel}/booking', [HotelBookingController::class, 'create'])->name('hotel.booking.create');
+    Route::post('/hotel/{hotel}/booking', [HotelBookingController::class, 'store'])->name('hotel.booking.store');
 
 //===== ADMIN =====
 Route::group(['middleware' => ['auth', 'role:Admin']], function () {
@@ -124,9 +130,7 @@ Route::group(['middleware' => ['auth', 'role:Admin']], function () {
         Route::delete('bookings/{id}', [BookingController::class, 'destroy'])->name('bookings.destroy');
     });
 
-    // USER HOTEL BOOKING
-    Route::get('/hotel/{hotel}/booking', [HotelBookingController::class, 'create'])->name('hotel.booking.create');
-    Route::post('/hotel/{hotel}/booking', [HotelBookingController::class, 'store'])->name('hotel.booking.store');
+    
 
     // ADMIN HOTEL BOOKING
     Route::prefix('admin')->name('admin.')->group(function () {

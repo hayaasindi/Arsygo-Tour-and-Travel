@@ -111,51 +111,51 @@
     $destinations = [
       [
         'name' => 'Gedung Sate',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp1.jpg'
       ],
       [
         'name' => 'Museum Gedung Sate',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp2.jpg'
       ],
       [
         'name' => 'Museum Geologi',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp3.jpg'
       ],
       [
         'name' => 'Monumen Perjuangan Bandung',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp4.jpg'
       ],
       [
         'name' => 'Monumen Perjuangan Tugu Lautan Api',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp5.jpg'
       ],
       [
         'name' => 'Jl. Asia Afrika',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp6.jpg'
       ],
       [
         'name' => 'Nol(0) Kilometer Bandung',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp7.jpg'
       ],
       [
         'name' => 'Hotel Savoy Homan',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp8.jpg'
       ],
       [
         'name' => 'Gedung Merdeka',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp9.jpg'
       ],
       [
         'name' => 'Alun-alun Bandung',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp10.jpg'
       ],
       [
         'name' => 'Jl. Braga',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp11.jpg'
       ],
       [
         'name' => 'Shopping Center',
-        'image' => 'img/caurasel3.png'
+        'image' => 'img/bdgp12.jpg'
       ],
       
     ];

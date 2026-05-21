@@ -62,59 +62,74 @@
 
       <!-- Services Cream & Terracotta -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mx-auto max-w-7xl px-4">
-            <!-- Card 1 CREAM -->
-            <div class="service-card bg-warm-cream p-10 rounded-3xl text-center text-[#225d65] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
-                <div class="service-icon text-6xl mb-8">
-                    <i class="fas fa-hotel"></i>
+            <!-- Card 1 - Akomodasi Hotel -->
+            <a href="{{ route('HotelTransport') }}">
+                <div class="service-card bg-warm-cream p-10 rounded-3xl text-center text-[#225d65] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
+                    <div class="service-icon text-6xl mb-8">
+                        <i class="fas fa-hotel"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Akomodasi Hotel</h3>
+                    <p>Hotel premium hingga villa eksklusif dengan pelayanan terbaik</p>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">Akomodasi Hotel</h3>
-                <p>Hotel premium hingga villa eksklusif dengan pelayanan terbaik</p>
-            </div>
-            
-            <!-- Card 2 TERRACOTA -->
-            <div class="service-card bg-terracota-rust p-10 rounded-3xl text-center text-warm-cream transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
-                <div class="service-icon text-6xl mb-8">
-                    <i class="fas fa-car-side"></i>
+            </a>
+
+            <!-- Card 2 - Transportasi -->
+            <a href="{{ route('Transport') }}" class="block">
+                <div class="service-card card-terracota p-10 rounded-3xl text-center text-[#e3d8c6] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-[#d39932] border-4 border-transparent"
+                    style="background-color: #ae5238;">
+                    <div class="service-icon text-6xl mb-8">
+                        <i class="fas fa-car-side"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Transportasi</h3>
+                    <p>Mobil mewah, private transfer, dan transportasi nyaman</p>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">Transportasi</h3>
-                <p>Mobil mewah, private transfer, dan transportasi nyaman</p>
-            </div>
-            
-            <!-- Card 3 CREAM -->
-            <div class="service-card bg-warm-cream p-10 rounded-3xl text-[#225d65] text-center transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
-                <div class="service-icon text-6xl mb-8">
-                    <i class="fas fa-calendar-check"></i>
+            </a>
+
+            <!-- Card 3 - Event Organizer -->
+            <a href="{{ route('Event') }}">
+                <div class="service-card bg-warm-cream p-10 rounded-3xl text-[#225d65] text-center transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
+                    <div class="service-icon text-6xl mb-8">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Event Organizer</h3>
+                    <p>Event spesial, corporate outing, dan acara memorable</p>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">Event Organizer</h3>
-                <p>Event spesial, corporate outing, dan acara memorable</p>
-            </div>
-            
-            <!-- Card 4 TERRACOTA -->
-            <div class="service-card bg-terracota-rust p-10 rounded-3xl text-center text-warm-cream transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
-                <div class="service-icon text-6xl mb-8">
-                    <i class="fas fa-users"></i>
+            </a>
+
+            <!-- Card 4 - Private Trip -->
+            <a href="{{ route('PrivateTrip') }}" class="block">
+                <div class="service-card card-terracota p-10 rounded-3xl text-center text-[#e3d8c6] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-[#d39932] border-4 border-transparent"
+                    style="background-color: #ae5238;">
+                    <div class="service-icon text-6xl mb-8">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Private Trip</h3>
+                    <p>Liburan eksklusif untuk keluarga atau teman terdekat</p>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">Private Trip</h3>
-                <p>Liburan eksklusif untuk keluarga atau teman terdekat</p>
-            </div>
-            
-            <!-- Card 5 CREAM -->
-            <div class="service-card bg-warm-cream p-10 rounded-3xl text-center text-[#225d65] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
-                <div class="service-icon text-6xl mb-8">
-                    <i class="fas fa-globe-americas"></i>
+            </a>
+
+            <!-- Card 5 - Open Trip -->
+            <a href="{{ route('PaketWisata') }}">
+                <div class="service-card bg-warm-cream p-10 rounded-3xl text-center text-[#225d65] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
+                    <div class="service-icon text-6xl mb-8">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Open Trip</h3>
+                    <p>Petualangan seru bareng traveler lain dari seluruh Indonesia</p>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">Open Trip</h3>
-                <p>Petualangan seru bareng traveler lain dari seluruh Indonesia</p>
-            </div>
-            
-            <!-- Card 6 TERRACOTA -->
-            <div class="service-card bg-terracota-rust p-10 rounded-3xl text-center text-warm-cream transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-mustard border-4 border-transparent">
-                <div class="service-icon text-6xl mb-8">
-                    <i class="fas fa-palette"></i>
+            </a>
+
+            <!-- Card 6 - Workshop -->
+            <a href="{{ route('user.kalender') }}" class="block">
+                <div class="service-card card-terracota p-10 rounded-3xl text-center text-[#e3d8c6] transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:border-[#d39932] border-4 border-transparent"
+                    style="background-color: #ae5238;">
+                    <div class="service-icon text-6xl mb-8">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Workshop</h3>
+                    <p>Belajar fotografi, kuliner, crafting sambil berwisata</p>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">Workshop</h3>
-                <p>Belajar fotografi, kuliner, crafting sambil berwisata</p>
-            </div>
+            </a>
         </div>
         </div>
       </div>
@@ -148,7 +163,7 @@
           
 
         <!-- Card 2 -->
-        <div class="relative rounded-2xl overflow-hidden">
+        <div class=" relative rounded-2xl overflow-hidden">
           <a href="{{ route('LembangPrivate') }}">
             <img 
               src="{{ asset('img/lembang.jpg') }}" 
@@ -449,6 +464,15 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
             margin-bottom: 0.5rem;
+        }
+        /* Hanya card terracota: icon default cream, hover jadi mustard */
+        .card-terracota .service-icon i {
+            color: #e3d8c6;
+            transition: color 0.3s ease;
+        }
+
+        .card-terracota:hover .service-icon i {
+            color: #d39932;
         }
     </style>
   
