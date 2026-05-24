@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Payment;
 use App\Models\PrivateTrip;
 
 class PrivateTripFormController extends Controller
@@ -13,24 +14,58 @@ class PrivateTripFormController extends Controller
     }
     public function store(Request $request)
     {
-        $harga = $this->hitungHarga($request->jumlah_peserta);
-        $total = $harga * $request->jumlah_peserta;
+        $request->validate([
+            'nama' => 'required',
+            'telepon' => 'required',
+            'kategori_trip' => 'required',
+            'jumlah_peserta' => 'required',
+            'tanggal' => 'required',
+            'bukti_pembayaran' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ]);
 
-        $data = [
+        $hargaPerOrang = $this->hitungHarga($request->jumlah_peserta);
+        $totalBayar = $hargaPerOrang * $request->jumlah_peserta;
+
+        $path = null;
+
+        if ($request->hasFile('bukti_pembayaran')) {
+            $path = $request->file('bukti_pembayaran')
+                ->store('bukti-pembayaran', 'public');
+        }
+
+        $payment = Payment::create([
             'nama' => $request->nama,
             'telepon' => $request->telepon,
             'email' => $request->email,
             'kategori_trip' => $request->kategori_trip,
             'jumlah_peserta' => $request->jumlah_peserta,
-            'harga_per_orang' => $harga,
-            'total_bayar' => $total,
+            'harga_per_orang' => $hargaPerOrang,
             'tanggal' => $request->tanggal,
             'catatan' => $request->catatan,
-        ];
+            'total_bayar' => $totalBayar,
+            'status' => 'pending',
+            'bukti_pembayaran' => $path,
+        ]);
 
-        session(['payment_data' => $data]); // 🔥 simpan ke sesi
+        $nomorWa = '628122016796';
 
-        return redirect()->route('payment.show'); // 🔥 lanjut ke halaman payment
+        $pesan = "Halo Admin ArsyGo,%0A%0A"
+            . "Saya sudah melakukan pembayaran Private Trip.%0A%0A"
+            . "Nama: {$payment->nama}%0A"
+            . "Telepon: {$payment->telepon}%0A"
+            . "Trip: {$payment->kategori_trip}%0A"
+            . "Tanggal: {$payment->tanggal}%0A"
+            . "Peserta: {$payment->jumlah_peserta} orang%0A"
+            . "Total Bayar: Rp " . number_format($payment->total_bayar, 0, ',', '.');
+
+        $waUrl = "https://wa.me/{$nomorWa}?text={$pesan}";
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Private trip berhasil disimpan',
+            'wa_url' => $waUrl,
+            'data' => $payment,
+        ]);
     }
 
     // function harga

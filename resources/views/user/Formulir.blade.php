@@ -1,6 +1,14 @@
 {{-- resources/views/user/Formulir.blade.php --}}
 
-
+@php
+    $openTripId = $trip['open_trip_id'] ?? null;
+    $tripName = $trip['trip_name'] ?? 'One Day Trip Bandung';
+    $tanggal = $trip['tanggal'] ?? '2025-09-20';
+    $tanggalLabel = $trip['tanggal_label'] ?? 'Sabtu, 20 September 2025';
+    $hargaPerOrang = (int) ($trip['harga_per_orang'] ?? 250000);
+    $slot = $trip['slot'] ?? '2 Slot Tersisa';
+    $image = $trip['image'] ?? 'img/bandung.png';
+@endphp
 
 @vite(['resources/css/user/home.css','resources/js/home.js','resources/css/header.css'])
 
@@ -187,6 +195,8 @@
     <div class="ms-main">
 
         {{-- ═══ STEP 1: PENDAFTARAN ═══ --}}
+        <form id="openTripForm" action="{{ route('formulir.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
         <div class="ms-section active" id="step1">
             <div class="ms-heading">Pendaftaran</div>
             <div class="ms-sub">Isi data diri untuk mendaftar open trip ini</div>
@@ -194,12 +204,11 @@
             {{-- Info trip yang dipilih --}}
             <div class="trip-summary">
                 <div class="trip-thumb">
-                    <img src="{{ asset('img/bandung.png') }}" alt="Bandung"
-                         onerror="this.style.display='none'">
+                    <img src="{{ asset($image) }}" alt="{{ $tripName }}" onerror="this.style.display='none'">
                 </div>
                 <div>
-                    <div class="trip-info-title">One Day Trip Bandung</div>
-                    <div class="trip-info-meta">Sabtu, 20 September 2025 &nbsp;·&nbsp; Rp 250.000/orang</div>
+                    <div class="trip-info-title">{{ $tripName }}</div>
+                    <div class="trip-info-meta">{{ $tanggalLabel }} &nbsp;·&nbsp; Rp {{ number_format($hargaPerOrang, 0, ',', '.') }}/orang</div>
                 </div>
             </div>
 
@@ -211,25 +220,26 @@
             <div class="form-grid">
                 <div class="field">
                     <label>Nama Lengkap</label>
-                    <input type="text" id="f-nama" placeholder="Nama Anda" autocomplete="name">
+                    <input type="text" id="f-nama" name="nama" placeholder="Nama Anda">
                 </div>
                 <div class="field">
                     <label>Nomor Telepon</label>
-                    <input type="text" id="f-telp" placeholder="08xx-xxxx-xxxx" autocomplete="tel">
+                    <input type="text" id="f-telp" name="telepon" placeholder="08xx-xxxx-xxxx">
                 </div>
             </div>
 
             <div class="form-grid full">
                 <div class="field">
                     <label>Email <span style="font-weight:400;color:#aaa">(opsional)</span></label>
-                    <input type="email" id="f-email" placeholder="email@contoh.com" autocomplete="email">
+                    <input type="email" id="f-email" name="email" placeholder="email@contoh.com">
                 </div>
             </div>
 
             <div class="form-grid full">
                 <div class="field">
                     <label>Jumlah Peserta</label>
-                    <input type="number" id="f-peserta" min="1" placeholder="Contoh: 2">
+                    <input type="number" id="f-peserta" name="jumlah_peserta" min="1" placeholder="Contoh: 2">
+
                     <div class="harga-hint">
                         <span>Rp 250.000 × <span id="peserta-live">0</span> orang</span>
                         <span class="total-live" id="total-live">Rp 0</span>
@@ -240,7 +250,7 @@
             <div class="form-grid full">
                 <div class="field">
                     <label>Catatan <span style="font-weight:400;color:#aaa">(opsional)</span></label>
-                    <textarea id="f-catatan" placeholder="Alergi makanan, kebutuhan khusus, dll..."></textarea>
+                    <textarea id="f-catatan" name="catatan"></textarea>
                 </div>
             </div>
 
@@ -271,10 +281,13 @@
                 <div class="inv-row"><span class="inv-key">Nama</span><span class="inv-val" id="inv-nama">—</span></div>
                 <div class="inv-row"><span class="inv-key">Telepon</span><span class="inv-val" id="inv-telp">—</span></div>
                 <div class="inv-row"><span class="inv-key">Email</span><span class="inv-val" id="inv-email">—</span></div>
-                <div class="inv-row"><span class="inv-key">Trip</span><span class="inv-val">One Day Trip Bandung</span></div>
-                <div class="inv-row"><span class="inv-key">Tanggal</span><span class="inv-val">Sabtu, 20 September 2025</span></div>
+                <div class="inv-row"><span class="inv-key">Trip</span><span class="inv-val">{{ $tripName }}</span></div>
+                <div class="inv-row">
+                    <span class="inv-key">Tanggal</span>
+                    <span class="inv-val" id="inv-tanggal">{{ $tanggalLabel }}</span>
+                </div>
                 <div class="inv-row"><span class="inv-key">Peserta</span><span class="inv-val" id="inv-peserta">—</span></div>
-                <div class="inv-row"><span class="inv-key">Harga/orang</span><span class="inv-val">Rp 250.000</span></div>
+                <div class="inv-row"><span class="inv-key">Harga/orang</span><span class="inv-val">Rp {{ number_format($hargaPerOrang, 0, ',', '.') }}</span></div>
                 <div class="inv-total">
                     <span class="inv-total-label">Total Tagihan</span>
                     <span class="inv-total-amount" id="inv-total">—</span>
@@ -288,10 +301,17 @@
             </a>
 
             <div class="qris-row">
-                <div class="qris-box">
-                    <img src="{{ asset('img/qris.jpg') }}" alt="QRIS ArsyGo"
-                         onerror="this.style.background='#f0f0f0';this.style.padding='20px'">
-                    <div class="qris-label">Scan QRIS</div>
+                <div class="qris-box flex flex-col items-center justify-center">
+                    <img 
+                        src="{{ asset('img/qris.jpg') }}"
+                        alt="QRIS ArsyGo"
+                        onclick="openQrisModal()"
+                        class="cursor-pointer hover:scale-105 transition duration-300"
+                        onerror="this.style.background='#f0f0f0';this.style.padding='20px'">
+
+                    <div class="qris-label">
+                        Klik QRIS untuk memperbesar
+                    </div>
                 </div>
                 <div class="upload-box" onclick="document.getElementById('f-bukti').click()">
                     <div class="upload-icon">
@@ -301,7 +321,7 @@
                         <strong>Unggah Bukti Pembayaran</strong>
                         Klik untuk memilih file<br>JPG, PNG, PDF maks 5MB
                     </div>
-                    <input type="file" id="f-bukti" style="display:none" accept="image/*,.pdf">
+                    <input type="file" id="f-bukti" name="bukti_pembayaran" accept="image/*,.pdf" style="display:none;">
                     <span id="bukti-name"></span>
                 </div>
             </div>
@@ -311,7 +331,7 @@
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                     Kembali
                 </button>
-                <button type="button" class="btn-green" onclick="goToStep3()">
+                <button type="button" class="btn-green" onclick="submitBooking()">
                     <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.557 4.126 1.527 5.857L.057 23.986l6.307-1.447A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
                     Upload & Konfirmasi
                 </button>
@@ -341,10 +361,16 @@
                 Lampirkan juga bukti pembayaran Anda.
             </p>
 
-            <a id="wa-link" href="#" target="_blank" class="wa-btn">
+            <input type="hidden" name="trip_name" value="{{ $tripName }}">
+            <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+            <input type="hidden" name="harga_per_orang" value="{{ $hargaPerOrang }}">
+            <input type="hidden" name="total_bayar" id="total_bayar_hidden">
+            <input type="hidden" name="open_trip_id" value="{{ $openTripId }}">
+
+            <button type="button" class="wa-btn" onclick="openWhatsAppConfirmation()">
                 <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.557 4.126 1.527 5.857L.057 23.986l6.307-1.447A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
                 Buka WhatsApp & Konfirmasi
-            </a>
+            </button>
 
             <div class="btn-row" style="padding-top:1rem">
                 <button type="button" class="btn-secondary" onclick="goToStep(2)">
@@ -357,14 +383,40 @@
                 </a>
             </div>
         </div>
+        </form>
 
     </div>{{-- end ms-main --}}
 </div>{{-- end multistep-shell --}}
+{{-- MODAL QRIS --}}
+<div id="qrisModal"
+    class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[9999] p-4">
+
+    <div class="relative">
+
+        {{-- tombol close --}}
+        <button
+            onclick="closeQrisModal()"
+            class="absolute -top-3 -right-3 bg-white w-8 h-8 rounded-full shadow-lg text-black font-bold">
+            ✕
+        </button>
+
+        {{-- gambar besar --}}
+        <img
+            src="{{ asset('img/qris.jpg') }}"
+            alt="QRIS Besar"
+            class="max-w-full md:max-w-[450px] rounded-2xl shadow-2xl">
+    </div>
+</div>
 </div>
 
 <script>
-const HARGA_PER_ORANG = 250000; // ← sesuaikan atau ambil dari variabel PHP
-const WHATSAPP_NUMBER = '6281234567890'; // ← ganti nomor WA ArsyGo
+const OPEN_TRIP_ID = @json($openTripId);
+const HARGA_PER_ORANG = {{ $hargaPerOrang }};
+const TRIP_NAME = @json($tripName);
+const TANGGAL_DB = @json($tanggal);
+const TANGGAL_LABEL = @json($tanggalLabel);
+const WHATSAPP_NUMBER = '6282214250203';
+let savedWaUrl = null;
 
 function fmt(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
 
@@ -413,7 +465,8 @@ function goToStep(n) {
 function goToStep2() {
     const nama  = document.getElementById('f-nama').value.trim();
     const telp  = document.getElementById('f-telp').value.trim();
-    const p     = parseInt(document.getElementById('f-peserta').value);
+    const p = parseInt(document.getElementById('f-peserta').value) || 0;
+
     const errEl = document.getElementById('err1');
     const errTx = document.getElementById('err1-text');
 
@@ -422,33 +475,20 @@ function goToStep2() {
         errEl.style.display = 'flex';
         return;
     }
+
     errEl.style.display = 'none';
 
     const email   = document.getElementById('f-email').value.trim();
-    const catatan = document.getElementById('f-catatan').value.trim();
     const total   = HARGA_PER_ORANG * p;
 
-    // ← Simpan ke session Laravel via fetch
-    fetch('{{ route("opentrip.session") }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify({
-            nama:             nama,
-            telepon:          telp,
-            email:            email,
-            nama_trip:        'One Day Trip Bandung', // nanti bisa dinamis
-            tanggal:          'Sabtu, 20 September 2025', // nanti bisa dinamis
-            jumlah_peserta:   p,
-            harga_per_orang:  HARGA_PER_ORANG,
-            total_bayar:      total,
-            catatan:          catatan
-        })
-    });
+    const tanggal = TANGGAL_LABEL;
 
-    // Update invoice display
+    // amanin element exist check
+    const elTanggal = document.getElementById('inv-tanggal');
+    if (elTanggal) {
+        elTanggal.textContent = tanggal;
+    }
+
     document.getElementById('inv-nama').textContent    = nama;
     document.getElementById('inv-telp').textContent    = telp;
     document.getElementById('inv-email').textContent   = email || '-';
@@ -458,29 +498,120 @@ function goToStep2() {
     goToStep(2);
 }
 
-function goToStep3() {
-    const nama  = document.getElementById('f-nama').value.trim();
-    const telp  = document.getElementById('f-telp').value.trim();
-    const p     = parseInt(document.getElementById('f-peserta').value);
-    const total = HARGA_PER_ORANG * p;
+function submitBooking() {
+    const form = document.getElementById('openTripForm');
 
-    document.getElementById('conf-nama').textContent    = nama;
-    document.getElementById('conf-peserta').textContent = p + ' orang';
-    document.getElementById('conf-total').textContent   = fmt(total);
+    const formData = new FormData();
 
-    const pesan = encodeURIComponent(
-        `Halo ArsyGo! 👋\n\nSaya ingin konfirmasi pendaftaran *Open Trip*:\n\n` +
-        `📛 Nama     : ${nama}\n` +
-        `📞 Telepon  : ${telp}\n` +
-        `🗺️ Trip     : One Day Trip Bandung\n` +
-        `📅 Tanggal  : Sabtu, 20 September 2025\n` +
-        `👥 Peserta  : ${p} orang\n` +
-        `💰 Total    : ${fmt(total)}\n\n` +
-        `Saya telah melakukan pembayaran dan melampirkan buktinya. Mohon dikonfirmasi. Terima kasih! 🙏`
-    );
+    // ambil semua field manual (AMAN)
+    formData.append('nama', document.getElementById('f-nama').value);
+    formData.append('telepon', document.getElementById('f-telp').value);
+    formData.append('email', document.getElementById('f-email').value);
+    formData.append('jumlah_peserta', document.getElementById('f-peserta').value);
+    formData.append('catatan', document.getElementById('f-catatan').value);
+    formData.append('tanggal', TANGGAL_DB);
+    formData.append('trip_name', TRIP_NAME);
+    formData.append('harga_per_orang', HARGA_PER_ORANG);
+    formData.append('open_trip_id', OPEN_TRIP_ID);
 
-    document.getElementById('wa-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${pesan}`;
-    goToStep(3);
+    const p = parseInt(document.getElementById('f-peserta').value) || 0;
+    const total = p * HARGA_PER_ORANG;
+
+    formData.append('total_bayar', total);
+
+    // 🔥 INI BAGIAN FILE (FIX UTAMA)
+    const fileInput = document.getElementById('f-bukti');
+
+    if (fileInput.files.length > 0) {
+        formData.append('bukti_pembayaran', fileInput.files[0]);
+    } else {
+        alert("Silakan upload bukti pembayaran dulu");
+        return;
+    }
+
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+            'Accept': 'application/json'
+        }
+    })
+    .then(async (res) => {
+    const data = await res.json().catch(async () => {
+        const text = await res.text();
+        console.log("RAW RESPONSE:", text);
+        return null;
+    });
+    
+    console.log("RESPONSE:", data);
+
+        if (!res.ok || !data.success) {
+            alert(data.message || 'Gagal simpan booking');
+            console.log(data.errors);
+            return;
+        }
+
+        // =========================
+        // 1. SIMPAN LINK WHATSAPP DULU
+        // =========================
+        savedWaUrl = data.wa_url;
+
+        // =========================
+        // 2. PINDAH KE STEP 3 KONFIRMASI
+        // =========================
+        goToStep(3);
+
+        // =========================
+        // 3. UPDATE UI KONFIRMASI
+        // =========================
+        const nama  = document.getElementById('f-nama').value.trim();
+        const p     = parseInt(document.getElementById('f-peserta').value) || 0;
+        const total = HARGA_PER_ORANG * p;
+
+        document.getElementById('conf-nama').textContent = nama;
+        document.getElementById('conf-peserta').textContent = p + ' orang';
+        document.getElementById('conf-total').textContent = fmt(total);
+    })
+    .catch(err => {
+        console.error(err);
+        alert('Server error / Laravel error');
+    });
 }
+
+function openWhatsAppConfirmation() {
+    if (!savedWaUrl) {
+        alert('Link WhatsApp belum tersedia. Silakan upload bukti pembayaran terlebih dahulu.');
+        return;
+    }
+
+    window.open(savedWaUrl, '_blank');
+}
+
+function openQrisModal() {
+    const modal = document.getElementById('qrisModal');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    document.body.style.overflow = 'hidden';
+}
+
+function closeQrisModal() {
+    const modal = document.getElementById('qrisModal');
+
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    document.body.style.overflow = '';
+}
+
+// klik area gelap = close
+document.getElementById('qrisModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeQrisModal();
+    }
+});
+
 </script>
 

@@ -372,6 +372,37 @@ function goToStep2() {
     );
 
     document.getElementById('wa-link').href = `https://wa.me/${WA_NUMBER}?text=${pesan}`;
-    goToStep(2);
+
+    fetch("{{ route('hotel.booking.store', $hotel->id) }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}",
+            "Accept": "application/json"
+        },
+        body: JSON.stringify({
+            nama: nama,
+            telepon: telp,
+            email: email,
+            check_in: ci,
+            check_out: co,
+            tipe_kamar: kamar,
+            catatan: catatan
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            goToStep(2);
+        } else {
+            errTx.textContent = 'Booking gagal disimpan.';
+            errEl.style.display = 'flex';
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        errTx.textContent = 'Terjadi error server.';
+        errEl.style.display = 'flex';
+    });
 }
 </script>

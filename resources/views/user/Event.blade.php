@@ -75,7 +75,7 @@
                     <button id="eoNext" class="absolute top-1/2 right-0 -translate-y-1/2  text-white w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/50 transition">❯</button>
                 {{-- ============ CTA WHATSAPP ============ --}}
                 <div class="container mt-7 mx-auto text-center px-6 md:px-12">
-                    <a href="https://wa.me/628122016796" target="_blank" 
+                    <a href="https://wa.me/6282214250203" target="_blank" 
                     class="inline-flex items-center gap-3 bg-green-500 hover:bg-green-600 
                             text-white font-semibold px-8 py-4 rounded-full shadow-lg transition">
                         <img src="{{ asset('img/whatsapp.png') }}" class="w-6 h-6"> 

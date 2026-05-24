@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HotelTransportController;
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\PaketWisataController;
-use App\Http\Controllers\PrivateTripController;
+use App\Http\Controllers\Admin\PrivateTripController;
 use App\Http\Controllers\FormulirController;
 use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\Admin\TestimonialAdminController;
@@ -26,6 +26,7 @@ use App\Http\Controllers\PrivateTripFormController;
 use App\Http\Admin\PrivateTripAdminController;
 use App\Http\Controllers\Admin\PaymentAdminController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Admin\OpenTripController;
 
 
 
@@ -104,7 +105,7 @@ Route::get('/kalender', [EventController::class, 'kalender'])->name('user.kalend
     Route::post('/hotel/{hotel}/booking', [HotelBookingController::class, 'store'])->name('hotel.booking.store');
 
 //===== ADMIN =====
-Route::group(['middleware' => ['auth', 'role:Admin']], function () {
+Route::group(['middleware' => ['auth', 'role:admin']], function () {
 
     // Dashboard
     Route::get('/admin', function () {
@@ -176,21 +177,26 @@ Route::group(['middleware' => ['auth', 'role:Admin']], function () {
         Route::resource('transport_reservations', TransportReservationController::class);
     });
 
-    Route::get('/admin/kalender/{id}/edit', [KalenderController::class, 'edit'])
-    ->name('admin.kalender.edit');
-
     // Kalender Admin
     Route::prefix('admin')->group(function () {
-        Route::get('/kalender', [AdminKalenderController::class, 'index'])->name('admin.kalender.index');
-        Route::get('/kalender/create', [AdminKalenderController::class, 'create'])
-        ->name('admin.kalender.create');
-        Route::post('/kalender/event', [AdminKalenderController::class, 'storeEvent'])->name('admin.kalender.store');
-        Route::put('/kalender/event/{event}', [AdminKalenderController::class, 'updateEvent'])->name('admin.kalender.update');
-        Route::delete('/kalender/event/{event}', [AdminKalenderController::class, 'deleteEvent'])->name('admin.kalender.delete');
 
-        Route::post('/kalender/highlight', [AdminKalenderController::class, 'storeHighlight'])->name('admin.kalender.highlight.store');
-        Route::put('/kalender/highlight/{highlight}', [AdminKalenderController::class, 'updateHighlight'])->name('admin.kalender.highlight.update');
-        Route::delete('/kalender/highlight/{highlight}', [AdminKalenderController::class, 'deleteHighlight'])->name('admin.kalender.highlight.delete');
+        Route::get('/kalender', [AdminKalenderController::class, 'index'])
+            ->name('admin.kalender.index');
+
+        Route::get('/kalender/create', [AdminKalenderController::class, 'create'])
+            ->name('admin.kalender.create');
+
+        Route::post('/kalender/event', [AdminKalenderController::class, 'storeEvent'])
+            ->name('admin.kalender.store');
+
+        Route::get('/kalender/{id}/edit', [AdminKalenderController::class, 'edit'])
+            ->name('admin.kalender.edit');
+
+        Route::put('/kalender/{id}', [AdminKalenderController::class, 'update'])
+            ->name('admin.kalender.update');
+
+        Route::delete('/kalender/{id}', [AdminKalenderController::class, 'destroy'])
+            ->name('admin.kalender.delete');
     });
 
     // Logout
@@ -214,6 +220,11 @@ Route::group(['middleware' => ['auth', 'role:Admin']], function () {
     Route::get('/admin/payments', [PaymentAdminController::class, 'index'])->name('admin.payments');
     Route::post('/admin/payments/{id}/status', [PaymentAdminController::class, 'updateStatus'])->name('admin.payments.updateStatus');
     Route::delete('/admin/payments/{id}', [PaymentAdminController::class, 'destroy'])->name('admin.payments.delete');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('open-trips', OpenTripController::class);
+    });
+
 });
 
 

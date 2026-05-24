@@ -252,7 +252,7 @@
         <!-- TABLE -->
         <div class="overflow-x-auto">
 
-            <table class="w-full min-w-[1300px]">
+            <table class="w-full min-w-[1700px]">
 
                 <thead>
 
@@ -267,15 +267,35 @@
                         </th>
 
                         <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                            Trip
+                        </th>
+
+                        <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
                             Participants
                         </th>
 
                         <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
-                            Date
+                            Trip Date
+                        </th>
+
+                        <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                            Price / Person
+                        </th>
+
+                        <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                            Total Payment
+                        </th>
+
+                        <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                            Payment Proof
                         </th>
 
                         <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
                             Notes
+                        </th>
+
+                        <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                            Booking Created
                         </th>
 
                         <th class="px-6 py-5 text-left text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
@@ -340,6 +360,18 @@
 
                         </td>
 
+                        <!-- TRIP -->
+                        <td class="px-6 py-6">
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">
+                                    {{ $booking->trip_name }}
+                                </p>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Open Trip
+                                </p>
+                            </div>
+                        </td>
+
                         <!-- PARTICIPANTS -->
                         <td class="px-6 py-6">
 
@@ -362,6 +394,33 @@
                                 {{ \Carbon\Carbon::parse($booking->tanggal)->format('d M Y') }}
                             </span>
 
+                        </td>
+
+                        <!-- PRICE PER PERSON -->
+                        <td class="px-6 py-6">
+                            <span class="text-sm font-bold text-slate-700">
+                                Rp {{ number_format($booking->harga_per_orang, 0, ',', '.') }}
+                            </span>
+                        </td>
+
+                        <!-- TOTAL PAYMENT -->
+                        <td class="px-6 py-6">
+                            <span class="inline-flex items-center px-4 py-2 rounded-2xl bg-emerald-50 text-emerald-700 text-sm font-black">
+                                Rp {{ number_format($booking->total_bayar, 0, ',', '.') }}
+                            </span>
+                        </td>
+
+                        <!-- PAYMENT PROOF -->
+                        <td class="px-6 py-6">
+                            @if($booking->bukti_pembayaran)
+                                <a href="{{ asset('storage/' . $booking->bukti_pembayaran) }}"
+                                target="_blank"
+                                class="inline-flex items-center px-4 py-2 rounded-2xl bg-cyan-50 text-cyan-700 text-xs font-black hover:bg-cyan-100 transition">
+                                    Lihat Bukti
+                                </a>
+                            @else
+                                <span class="text-sm text-slate-400">Belum ada</span>
+                            @endif
                         </td>
 
                         <!-- NOTES -->
@@ -400,6 +459,18 @@
 
                             @endif
 
+                        </td>
+
+                        <!-- CREATED AT -->
+                        <td class="px-6 py-6">
+                            <div>
+                                <p class="text-sm font-bold text-slate-700">
+                                    {{ $booking->created_at->format('d M Y') }}
+                                </p>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    {{ $booking->created_at->format('H:i') }}
+                                </p>
+                            </div>
                         </td>
 
                         <!-- STATUS -->
@@ -488,7 +559,7 @@
 
                     <tr>
 
-                        <td colspan="7" class="py-28 text-center">
+                        <td colspan="12" class="py-28 text-center">
 
                             <div class="flex flex-col items-center">
 

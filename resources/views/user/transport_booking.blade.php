@@ -233,7 +233,7 @@
 </div>
 
 <script>
-const WA_NUMBER    = '6281234567890'; // ← ganti nomor WA ArsyGo
+const WA_NUMBER    = '6282214250203'; 
 const VEHICLE_NAMA = '{{ $vehicle->name }}';
 
 const checkIcon = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -319,7 +319,51 @@ function goToStep2() {
         `Mohon konfirmasi ketersediaan kendaraan. Terima kasih! 🙏`
     );
 
-    document.getElementById('wa-link').href = `https://wa.me/${WA_NUMBER}?text=${pesan}`;
+fetch("{{ route('transport.booking.store', $vehicle->id) }}", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-TOKEN": "{{ csrf_token() }}",
+        "Accept": "application/json"
+    },
+    body: JSON.stringify({
+        full_name: nama,
+        phone: telp,
+        email: email,
+        rental_date: start,
+        duration_days: hari,
+        notes: catatan
+    })
+})
+.then(async res => {
+
+    if (!res.ok) {
+        const err = await res.text();
+        console.log(err);
+        throw new Error('Request gagal');
+    }
+
+    return res.json();
+})
+.then(data => {
+
+    // isi link WA
+    const waUrl =
+        `https://wa.me/${WA_NUMBER}?text=${pesan}`;
+
+    document.getElementById('wa-link').href = waUrl;
+
+    // pindah step
     goToStep(2);
+
+    // buka otomatis WA
+    window.open(waUrl, '_blank');
+})
+.catch(err => {
+    console.error(err);
+    alert('Gagal menyimpan booking');
+});
+
 }
+
 </script>

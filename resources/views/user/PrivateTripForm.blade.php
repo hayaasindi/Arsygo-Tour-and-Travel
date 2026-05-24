@@ -720,9 +720,19 @@
  
                 {{-- QRIS + Upload --}}
                 <div class="qris-row">
-                    <div class="qris-box">
-                        <img src="/img/qris.jpg" alt="QRIS ArsyGo" onerror="this.style.background='#f0f0f0';this.style.padding='20px'">
-                        <div class="qris-label">Scan QRIS</div>
+                    <div class="qris-box flex flex-col items-center justify-center text-center">
+
+                        <img 
+                            src="/img/qris.jpg"
+                            alt="QRIS ArsyGo"
+                            onclick="openQrisModal()"
+                            class="mx-auto cursor-pointer hover:scale-105 transition duration-300"
+                            onerror="this.style.background='#f0f0f0';this.style.padding='20px'">
+
+                        <div class="qris-label mt-2">
+                            Klik QRIS untuk memperbesar
+                        </div>
+
                     </div>
  
                     <div class="upload-box" onclick="document.getElementById('f-bukti').click()">
@@ -792,11 +802,34 @@
  
         </div>{{-- end ms-main --}}
     </div>{{-- end multistep-shell --}}
+
+    {{-- MODAL QRIS --}}
+    <div id="qrisModal"
+        class="fixed inset-0 hidden items-center justify-center bg-black/70 z-[9999] p-4">
+
+        <div class="relative">
+
+            {{-- tombol close --}}
+            <button
+                onclick="closeQrisModal()"
+                class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-black font-bold shadow-lg">
+                ✕
+            </button>
+
+            {{-- gambar besar --}}
+            <img
+                src="/img/qris.jpg"
+                alt="QRIS Besar"
+                class="max-w-full md:max-w-[450px] rounded-2xl shadow-2xl">
+
+        </div>
+    </div>
 </div>
  
 <script>
 // ─── NOMOR WHATSAPP (ganti sesuai nomor bisnis) ───
-const WHATSAPP_NUMBER = '6281234567890';
+const WHATSAPP_NUMBER = '6282214250203';
+let savedWaUrl = null;
  
 // ─── DATABASE HARGA ───
 const hargaTrip = {
@@ -918,33 +951,102 @@ function goToStep2() {
  
 // ─── STEP 2 → STEP 3 ───
 function goToStep3() {
-    const nama    = document.getElementById('f-nama').value.trim();
-    const trip    = document.getElementById('f-trip').value;
-    const tanggal = document.getElementById('f-tanggal').value;
-    const telp    = document.getElementById('f-telp').value.trim();
-    const p       = parseInt(document.getElementById('f-slider').value);
-    const harga   = hargaTrip[trip](p);
-    const total   = harga * p;
- 
-    document.getElementById('conf-nama').textContent    = nama;
-    document.getElementById('conf-trip').textContent    = tripNames[trip] || trip;
-    document.getElementById('conf-tanggal').textContent = tanggal;
-    document.getElementById('conf-peserta').textContent = p + ' orang';
-    document.getElementById('conf-total').textContent   = fmt(total);
- 
-    const pesan = encodeURIComponent(
-        `Halo ArsyGo! 👋\n\nSaya ingin konfirmasi pemesanan *Private Trip*:\n\n` +
-        `📛 Nama     : ${nama}\n` +
-        `📞 Telepon  : ${telp}\n` +
-        `🗺️ Trip     : ${tripNames[trip]}\n` +
-        `📅 Tanggal  : ${tanggal}\n` +
-        `👥 Peserta  : ${p} orang\n` +
-        `💰 Total    : ${fmt(total)}\n\n` +
-        `Saya telah melakukan pembayaran dan melampirkan buktinya. Mohon dikonfirmasi. Terima kasih! 🙏`
-    );
- 
-    document.getElementById('wa-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${pesan}`;
- 
-    goToStep(3);
+
+    const nama      = document.getElementById('f-nama').value.trim();
+    const telepon   = document.getElementById('f-telp').value.trim();
+    const email     = document.getElementById('f-email').value.trim();
+    const trip      = document.getElementById('f-trip').value;
+    const tanggal   = document.getElementById('f-tanggal').value;
+    const catatan   = document.getElementById('f-catatan').value.trim();
+    const peserta   = parseInt(document.getElementById('f-slider').value);
+    const bukti     = document.getElementById('f-bukti').files[0];
+
+    if (!bukti) {
+        alert('Upload bukti pembayaran terlebih dahulu!');
+        return;
+    }
+
+    const harga = hargaTrip[trip](peserta);
+    const total = harga * peserta;
+
+    const formData = new FormData();
+
+    formData.append('nama', nama);
+    formData.append('telepon', telepon);
+    formData.append('email', email);
+    formData.append('kategori_trip', trip);
+    formData.append('jumlah_peserta', peserta);
+    formData.append('tanggal', tanggal);
+    formData.append('catatan', catatan);
+    formData.append('harga_per_orang', harga);
+    formData.append('total_bayar', total);
+    formData.append('bukti_pembayaran', bukti);
+
+    fetch("{{ route('privateTripForm.store') }}", {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-TOKEN': "{{ csrf_token() }}",
+            'Accept': 'application/json'
+        }
+    })
+    .then(async (res) => {
+        const data = await res.json().catch(async () => {
+            const text = await res.text();
+            console.log('RAW RESPONSE:', text);
+            return null;
+        });
+
+        console.log('RESPONSE:', data);
+
+        if (!res.ok || !data || !data.success) {
+            alert(data?.message || 'Gagal menyimpan booking private trip');
+            return;
+        }
+
+        savedWaUrl = data.wa_url;
+
+        document.getElementById('conf-nama').textContent = nama;
+        document.getElementById('conf-trip').textContent = tripNames[trip];
+        document.getElementById('conf-tanggal').textContent = tanggal;
+        document.getElementById('conf-peserta').textContent = peserta + ' orang';
+        document.getElementById('conf-total').textContent = fmt(total);
+
+        const waLink = document.getElementById('wa-link');
+        waLink.href = savedWaUrl || '#';
+
+        goToStep(3);
+    })
+    .catch(err => {
+        console.error(err);
+        alert('Server error / Laravel error');
+    });
 }
+
+    
+    function openQrisModal() {
+        const modal = document.getElementById('qrisModal');
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeQrisModal() {
+        const modal = document.getElementById('qrisModal');
+
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+
+        document.body.style.overflow = '';
+    }
+
+    // klik background hitam untuk close
+    document.getElementById('qrisModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeQrisModal();
+        }
+    });
+
 </script>

@@ -1,0 +1,59 @@
+{
+  "resources/css/admin/landing.css": {
+    "file": "assets/landing-tn0RQdqM.css",
+    "src": "resources/css/admin/landing.css",
+    "isEntry": true,
+    "name": "landing",
+    "names": [
+      "landing.css"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-Bk9jeeoO.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/css/header.css": {
+    "file": "assets/header-BRNwGwQQ.css",
+    "src": "resources/css/header.css",
+    "isEntry": true,
+    "name": "header",
+    "names": [
+      "header.css"
+    ]
+  },
+  "resources/css/user/home.css": {
+    "file": "assets/home-DT2LViwo.css",
+    "src": "resources/css/user/home.css",
+    "isEntry": true,
+    "name": "home",
+    "names": [
+      "home.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DFe2jd5V.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "css": [
+      "assets/header-BRNwGwQQ.css"
+    ]
+  },
+  "resources/js/header.js": {
+    "file": "assets/header-Cmn1GxL9.js",
+    "name": "header",
+    "src": "resources/js/header.js",
+    "isEntry": true
+  },
+  "resources/js/home.js": {
+    "file": "assets/home-BvJOXNIH.js",
+    "name": "home",
+    "src": "resources/js/home.js",
+    "isEntry": true
+  }
+}

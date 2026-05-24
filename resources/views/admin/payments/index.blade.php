@@ -439,12 +439,12 @@
                             @if($p->bukti_pembayaran)
 
                             <a
-                                href="{{ asset('uploads/bukti/'.$p->bukti_pembayaran) }}"
+                                href="{{ asset('storage/'.$p->bukti_pembayaran) }}"
                                 target="_blank"
                                 class="block">
 
                                 <img
-                                    src="{{ asset('uploads/bukti/'.$p->bukti_pembayaran) }}"
+                                    src="{{ asset('storage/'.$p->bukti_pembayaran) }}"
                                     class="w-20 h-20 object-cover rounded-2xl
                                     border border-slate-200
                                     shadow-md

@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\OpenTrip;
 
 class PaketWisataController extends Controller
 {
     public function index()
     {
-        // Add your logic here
-        return view('user.PaketWisata');
+        $openTrips = OpenTrip::where('is_active', true)
+            ->latest()
+            ->get();
+
+        return view('user.PaketWisata', compact('openTrips'));
     }
 }

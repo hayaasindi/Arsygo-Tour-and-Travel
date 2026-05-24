@@ -21,7 +21,7 @@
           <span>Gedung Lingian Lt. 2, Jl. Telekomunikasi No.1, Sukapura, Dayeuhkolot, Bandung Regency, West Java 40257</span>
         </li>
         <li class="flex items-center gap-3">
-          <p><i class="fas fa-phone mr-5"></i> +62 812-3456-7890</p>
+          <p><i class="fas fa-phone mr-5"></i> +62 812-2016-796</p>
         </li>
         <li class="flex items-center gap-3">
           <i class="fas fa-envelope mr-5"></i> 

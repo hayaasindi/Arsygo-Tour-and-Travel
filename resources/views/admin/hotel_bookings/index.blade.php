@@ -17,7 +17,7 @@
                     <th class="px-4 py-3 border text-left max-w-[150px]">Catatan</th>
 
                     {{-- Tambahan Baru --}}
-                    <th class="px-4 py-3 border">Payment Status</th>
+                    <th class="px-4 py-3 border">Status Booking</th>
                     <th class="px-4 py-3 border">Metode</th>
                     <th class="px-4 py-3 border">Jumlah</th>
                     <th class="px-4 py-3 border">Bukti</th>
@@ -49,13 +49,15 @@
                             @endif
                         </td>
 
-                        {{-- Payment Status --}}
+                        {{-- Status Booking --}}
                         <td class="px-4 py-2">
                             <span class="px-2 py-1 rounded-lg text-xs font-semibold
-                                @if($booking->payment_status == 'paid') bg-green-200 text-green-800
-                                @elseif($booking->payment_status == 'unpaid') bg-yellow-200 text-yellow-800
-                                @else bg-red-200 text-red-800 @endif">
-                                {{ ucfirst($booking->payment_status) }}
+                                @if($booking->status == 'approved') bg-green-200 text-green-800
+                                @elseif($booking->status == 'pending') bg-yellow-200 text-yellow-800
+                                @elseif($booking->status == 'cancelled') bg-red-200 text-red-800
+                                @endif">
+
+                                {{ ucfirst($booking->status) }}
                             </span>
                         </td>
 
