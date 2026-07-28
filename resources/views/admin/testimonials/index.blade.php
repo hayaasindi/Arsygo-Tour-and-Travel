@@ -4,455 +4,198 @@
 
 @section('content')
 
-<div class="space-y-7">
+<div class="space-y-6">
 
     <!-- HEADER -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-100 pb-5">
         <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-100 mb-4">
-
-                <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
-
-                <span class="text-xs font-semibold tracking-wide text-amber-700 uppercase">
-                    Testimonials Dashboard
-                </span>
-
-            </div>
-
-            <h1 class="text-3xl lg:text-4xl font-black tracking-tight text-slate-900">
-                Customer Testimonials
-            </h1>
-
-            <p class="mt-2 text-slate-500 text-sm lg:text-base">
-                Manage customer feedback, approvals and reviews professionally.
-            </p>
+            <h1 class="text-2xl font-bold tracking-tight text-brand-dark">Customer Testimonials</h1>
+            <p class="text-brand-muted text-xs mt-1">Kelola feedback pelanggan, persetujuan ulasan, dan rating pelayanan Arsygo secara terpusat.</p>
         </div>
-
-        <!-- STATS -->
-        <div class="flex items-center gap-4">
-
-            <div class="px-5 py-4 rounded-3xl bg-white/80 backdrop-blur-xl border border-white/50 shadow-lg shadow-slate-200/40">
-
-                <p class="text-xs uppercase tracking-wider font-bold text-slate-400">
-                    Total Data
-                </p>
-
-                <h3 class="mt-2 text-3xl font-black text-slate-900">
-                    {{ $testimonials->total() }}
-                </h3>
-
+        <div class="flex items-center gap-3">
+            <div class="bg-white border border-gray-200/80 px-4 py-2.5 rounded-xl flex items-center gap-3">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Total Testimonials</span>
+                <span class="text-lg font-bold text-brand-dark leading-none">{{ $testimonials->total() }}</span>
             </div>
-
         </div>
-
     </div>
 
     <!-- SUCCESS ALERT -->
     @if(session('success'))
-
-        <div
-            class="flex items-center gap-4 p-5 rounded-3xl
-            bg-gradient-to-r from-emerald-50 to-green-50
-            border border-emerald-100 shadow-sm">
-
-            <div
-                class="w-12 h-12 rounded-2xl
-                bg-emerald-500 flex items-center justify-center
-                shadow-lg shadow-emerald-500/20">
-
-                <svg xmlns="http://www.w3.org/2000/svg"
-                    class="w-6 h-6 text-white"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-
-                    <path stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M5 13l4 4L19 7" />
-
-                </svg>
-
-            </div>
-
-            <div>
-
-                <h4 class="font-bold text-emerald-800">
-                    Success Notification
-                </h4>
-
-                <p class="text-sm text-emerald-700 mt-1">
-                    {{ session('success') }}
-                </p>
-
-            </div>
-
+        <div class="flex items-center gap-3 p-4 rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-800 text-sm">
+            <i data-lucide="check-circle" class="w-4 h-4 flex-shrink-0 text-emerald-600"></i>
+            <span class="font-medium">{{ session('success') }}</span>
         </div>
-
     @endif
 
-    <!-- TABLE CARD -->
-    <div
-        class="relative overflow-hidden rounded-[32px]
-        border border-white/40
-        bg-white/75 backdrop-blur-2xl
-        shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)]">
-
-        <!-- TOP GRADIENT -->
-        <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-r from-amber-100/40 via-orange-100/20 to-transparent"></div>
-
-        <!-- HEADER -->
-        <div class="relative px-7 py-6 border-b border-slate-100/80">
-
-            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
-
-                <!-- LEFT -->
-                <div>
-
-                    <h2 class="text-xl font-bold text-slate-900 tracking-tight">
-                        Testimonials List
-                    </h2>
-
-                    <p class="text-sm text-slate-500 mt-1">
-                        All customer reviews are displayed here.
-                    </p>
-
-                </div>
-
-                <!-- SEARCH -->
-                <div class="relative w-full xl:w-[350px]">
-
-                    <input
-                        type="text"
-                        placeholder="Search testimonials..."
-                        class="w-full h-13 pl-12 pr-4 rounded-2xl
-                        bg-slate-50/80
-                        border border-slate-200/80
-                        focus:outline-none
-                        focus:ring-4 focus:ring-amber-100
-                        focus:border-amber-300
-                        transition-all duration-300
-                        text-sm placeholder:text-slate-400">
-
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor">
-
-                        <path stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
-
-                    </svg>
-
-                </div>
-
+    <!-- MAIN CARD WRAPPER -->
+    <div class="bg-white border border-gray-200/60 rounded-xl p-6 shadow-sm space-y-6">
+        
+        <!-- TABLE CONTROLS & SEARCH -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 class="text-sm font-bold text-brand-dark uppercase tracking-wider">Daftar Testimonial</h2>
+                <p class="text-xs text-brand-muted mt-0.5">Menampilkan semua review masuk dari pelanggan.</p>
             </div>
-
+            
+            <div class="relative w-full md:w-80">
+                <input
+                    type="text"
+                    placeholder="Cari testimonial..."
+                    class="w-full h-10 pl-10 pr-4 rounded-lg border border-gray-200 bg-white text-xs text-brand-text placeholder:text-gray-400 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition duration-200">
+                <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            </div>
         </div>
 
-        <!-- TABLE -->
-        <div class="overflow-x-auto">
-
-            <table class="w-full">
-
+        <!-- TABLE CONTAINER -->
+        <div class="overflow-x-auto border border-gray-100 rounded-lg">
+            <table class="w-full border-collapse text-left">
                 <thead>
-
-                    <tr class="border-b border-slate-100 bg-slate-50/50">
-
-                        <th class="px-7 py-5 text-left text-[11px] font-black uppercase tracking-[0.15em] text-slate-400">
+                    <tr class="bg-gray-50/75 border-b border-gray-100">
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-1/4">
                             Customer
                         </th>
-
-                        <th class="px-7 py-5 text-left text-[11px] font-black uppercase tracking-[0.15em] text-slate-400">
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-2/5">
                             Review
                         </th>
-
-                        <th class="px-7 py-5 text-left text-[11px] font-black uppercase tracking-[0.15em] text-slate-400">
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-1/6">
                             Rating
                         </th>
-
-                        <th class="px-7 py-5 text-left text-[11px] font-black uppercase tracking-[0.15em] text-slate-400">
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-1/6">
                             Status
                         </th>
-
-                        <th class="px-7 py-5 text-center text-[11px] font-black uppercase tracking-[0.15em] text-slate-400">
-                            Actions
+                        <th class="px-5 py-4 text-center text-xs font-bold uppercase tracking-wider text-gray-500 w-1/6">
+                            Aksi
                         </th>
-
                     </tr>
-
                 </thead>
 
-                <tbody class="divide-y divide-slate-100/80">
-
+                <tbody class="divide-y divide-gray-100">
                     @forelse($testimonials as $testimonial)
-
-                        <tr class="group hover:bg-gradient-to-r hover:from-amber-50/40 hover:to-orange-50/20 transition-all duration-300">
-
-                            <!-- USER -->
-                            <td class="px-7 py-6">
-
-                                <div class="flex items-center gap-4">
-
-                                    <div
-                                        class="relative w-14 h-14 rounded-2xl
-                                        bg-gradient-to-br from-amber-400 to-orange-500
-                                        flex items-center justify-center
-                                        text-white font-black text-lg
-                                        shadow-lg shadow-orange-500/20">
-
+                        <tr class="hover:bg-[#FAF9F6] transition duration-150">
+                            
+                            <!-- CUSTOMER -->
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-lg bg-[#FAF9F6] border border-brand-accent/20 text-brand-accent flex items-center justify-center font-bold text-sm">
                                         {{ strtoupper(substr($testimonial->user_name, 0, 1)) }}
-
-                                        <div class="absolute inset-0 rounded-2xl bg-white/10"></div>
-
                                     </div>
-
-                                    <div>
-
-                                        <h3 class="font-bold text-slate-900">
+                                    <div class="min-w-0">
+                                        <h4 class="font-semibold text-brand-text text-sm truncate leading-tight">
                                             {{ $testimonial->user_name }}
-                                        </h3>
-
-                                        <p class="text-sm text-slate-500 mt-1">
+                                        </h4>
+                                        <p class="text-xs text-brand-muted truncate mt-0.5">
                                             {{ $testimonial->email }}
                                         </p>
-
                                     </div>
-
                                 </div>
-
                             </td>
 
                             <!-- MESSAGE -->
-                            <td class="px-7 py-6">
-
-                                <div class="max-w-md">
-
-                                    <p class="text-sm leading-relaxed text-slate-600">
-                                        {{ Str::limit($testimonial->message, 100) }}
-                                    </p>
-
-                                </div>
-
+                            <td class="px-5 py-4">
+                                <p class="text-xs text-gray-600 leading-relaxed break-words">
+                                    {{ Str::limit($testimonial->message, 150) }}
+                                </p>
                             </td>
 
                             <!-- RATING -->
-                            <td class="px-7 py-6">
-
-                                <div class="flex items-center gap-1.5">
-
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-0.5">
                                     @for($i = 1; $i <= 5; $i++)
-
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="w-5 h-5 transition-all duration-300
-                                            {{ $i <= $testimonial->rating
-                                                ? 'text-amber-400 fill-amber-400'
-                                                : 'text-slate-200' }}"
-                                            viewBox="0 0 20 20"
-                                            fill="currentColor">
-
-                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.176 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-
-                                        </svg>
-
+                                        <i data-lucide="star" 
+                                           class="w-3.5 h-3.5 {{ $i <= $testimonial->rating ? 'text-brand-accent fill-brand-accent' : 'text-gray-200' }}">
+                                        </i>
                                     @endfor
-
                                 </div>
-
                             </td>
 
                             <!-- STATUS -->
-                            <td class="px-7 py-6">
-
+                            <td class="px-5 py-4">
                                 @if($testimonial->status == 'approved')
-
-                                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100/80 border border-emerald-200">
-
-                                        <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-
-                                        <span class="text-xs font-bold text-emerald-700 uppercase tracking-wide">
-                                            Approved
-                                        </span>
-
-                                    </div>
-
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-100">
+                                        <span class="w-1 h-1 rounded-full bg-emerald-500"></span>
+                                        Approved
+                                    </span>
                                 @elseif($testimonial->status == 'pending')
-
-                                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100/80 border border-amber-200">
-
-                                        <div class="w-2 h-2 rounded-full bg-amber-500"></div>
-
-                                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wide">
-                                            Pending
-                                        </span>
-
-                                    </div>
-
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold border border-amber-100">
+                                        <span class="w-1 h-1 rounded-full bg-amber-500 animate-pulse"></span>
+                                        Pending
+                                    </span>
                                 @else
-
-                                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-100/80 border border-red-200">
-
-                                        <div class="w-2 h-2 rounded-full bg-red-500"></div>
-
-                                        <span class="text-xs font-bold text-red-700 uppercase tracking-wide">
-                                            Rejected
-                                        </span>
-
-                                    </div>
-
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[10px] font-semibold border border-red-100">
+                                        <span class="w-1 h-1 rounded-full bg-red-500"></span>
+                                        Rejected
+                                    </span>
                                 @endif
-
                             </td>
 
-                            <!-- ACTION -->
-                            <td class="px-7 py-6">
-
+                            <!-- ACTIONS -->
+                            <td class="px-5 py-4">
                                 <div class="flex items-center justify-center gap-2">
-
                                     @if($testimonial->status == 'pending')
-
                                         <!-- APPROVE -->
-                                        <form method="POST"
-                                            action="{{ route('admin.testimonials.approve', $testimonial->id) }}">
-
+                                        <form method="POST" action="{{ route('admin.testimonials.approve', $testimonial->id) }}">
                                             @csrf
-
                                             <button
                                                 type="submit"
-                                                class="px-4 py-2 rounded-xl
-                                                bg-emerald-500 hover:bg-emerald-600
-                                                text-white text-xs font-bold
-                                                shadow-lg shadow-emerald-500/20
-                                                hover:scale-[1.03]
-                                                transition-all duration-300">
-
-                                                Approve
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/50 text-xs font-semibold transition cursor-pointer">
+                                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                                Setujui
                                             </button>
-
                                         </form>
 
                                         <!-- REJECT -->
-                                        <form method="POST"
-                                            action="{{ route('admin.testimonials.reject', $testimonial->id) }}">
-
+                                        <form method="POST" action="{{ route('admin.testimonials.reject', $testimonial->id) }}">
                                             @csrf
-
                                             <button
                                                 type="submit"
-                                                class="px-4 py-2 rounded-xl
-                                                bg-amber-500 hover:bg-amber-600
-                                                text-white text-xs font-bold
-                                                shadow-lg shadow-amber-500/20
-                                                hover:scale-[1.03]
-                                                transition-all duration-300">
-
-                                                Reject
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/50 text-xs font-semibold transition cursor-pointer">
+                                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                                Tolak
                                             </button>
-
                                         </form>
-
                                     @endif
 
                                     <!-- DELETE -->
                                     <form method="POST"
                                         action="{{ route('admin.testimonials.destroy', $testimonial->id) }}"
-                                        onsubmit="return confirm('Yakin mau hapus?')">
-
+                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus testimonial ini?')">
                                         @csrf
                                         @method('DELETE')
-
                                         <button
                                             type="submit"
-                                            class="w-11 h-11 rounded-2xl
-                                            bg-red-500 hover:bg-red-600
-                                            text-white
-                                            flex items-center justify-center
-                                            shadow-lg shadow-red-500/20
-                                            hover:scale-[1.05]
-                                            transition-all duration-300">
-
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                class="w-5 h-5"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor">
-
-                                                <path stroke-linecap="round"
-                                                    stroke-linejoin="round"
-                                                    stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-4h4m-4 0a1 1 0 00-1 1v1h6V4a1 1 0 00-1-1m-4 0h4" />
-
-                                            </svg>
-
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200/50 transition cursor-pointer"
+                                            title="Hapus">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
                                         </button>
-
                                     </form>
-
                                 </div>
-
                             </td>
 
                         </tr>
-
                     @empty
-
                         <tr>
-
-                            <td colspan="5" class="py-24 text-center">
-
-                                <div class="flex flex-col items-center">
-
-                                    <div
-                                        class="w-24 h-24 rounded-full
-                                        bg-slate-100 flex items-center justify-center mb-6">
-
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="w-10 h-10 text-slate-400"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor">
-
-                                            <path stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="2"
-                                                d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-4 4v-4z" />
-
-                                        </svg>
-
+                            <td colspan="5" class="py-16 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center mb-3 text-gray-400">
+                                        <i data-lucide="message-square" class="w-5 h-5"></i>
                                     </div>
-
-                                    <h3 class="text-xl font-bold text-slate-700">
-                                        No testimonials found
-                                    </h3>
-
-                                    <p class="text-sm text-slate-500 mt-2">
-                                        Testimonials data will appear here later.
-                                    </p>
-
+                                    <h3 class="text-sm font-semibold text-slate-700">Tidak ada testimonial</h3>
+                                    <p class="text-xs text-slate-400 mt-1">Ulasan masuk dari customer akan tampil di sini.</p>
                                 </div>
-
                             </td>
-
                         </tr>
-
                     @endforelse
-
                 </tbody>
-
             </table>
-
         </div>
 
-    </div>
-
-    <!-- PAGINATION -->
-    <div class="pt-1">
-
-        {{ $testimonials->links() }}
+        <!-- PAGINATION -->
+        @if($testimonials->hasPages())
+            <div class="pt-2">
+                {{ $testimonials->links() }}
+            </div>
+        @endif
 
     </div>
 

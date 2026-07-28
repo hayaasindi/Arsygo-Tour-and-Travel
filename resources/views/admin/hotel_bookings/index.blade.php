@@ -1,127 +1,222 @@
 @extends('admin.layout.layout')
+
 @section('content')
-<div class="container mx-auto p-6">
-    <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Hotel Bookings</h2>
 
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-        <table id="bookingTable" class="w-full text-sm text-gray-700 border border-gray-200 table-auto">
-            <thead class="bg-amber-900 text-white text-center text-xs md:text-sm">
-                <tr>
-                    <th class="px-4 py-3 border text-left">Hotel</th>
-                    <th class="px-4 py-3 border text-left">Nama Pemesan</th>
-                    <th class="px-4 py-3 border text-left">Email</th>
-                    <th class="px-4 py-3 border text-left">Telepon</th>
-                    <th class="px-4 py-3 border">Check In</th>
-                    <th class="px-4 py-3 border">Check Out</th>
-                    <th class="px-4 py-3 border text-left">Tipe Kamar</th>
-                    <th class="px-4 py-3 border text-left max-w-[150px]">Catatan</th>
+<div class="space-y-7">
 
-                    {{-- Tambahan Baru --}}
-                    <th class="px-4 py-3 border">Status Booking</th>
-                    <th class="px-4 py-3 border">Metode</th>
-                    <th class="px-4 py-3 border">Jumlah</th>
-                    <th class="px-4 py-3 border">Bukti</th>
+    <!-- HEADER -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-gray-100 pb-6">
+        <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-bg text-brand-accent text-xs font-semibold uppercase tracking-wider">
+                Reservasi Hotel Mitra
+            </div>
+            <h1 class="text-2xl lg:text-3xl font-bold tracking-tight text-brand-dark mt-2">
+                Hotel Bookings
+            </h1>
+            <p class="text-brand-muted text-sm mt-1">
+                Tinjau pemesanan kamar hotel oleh customer, detail check-in, check-out, dan status pembayaran.
+            </p>
+        </div>
+    </div>
 
-                    <th class="px-4 py-3 border">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($bookings as $booking)
-                    <tr class="text-center border-b even:bg-gray-50 hover:bg-gray-100 transition">
+    <!-- TABLE CONTROLS & SEARCH -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h2 class="text-lg font-bold text-brand-dark">Daftar Reservasi</h2>
+            <p class="text-xs text-brand-muted">Manajemen detail check-in dan validasi bukti pembayaran.</p>
+        </div>
+        
+        <!-- Search bar (decorative, styled consistently) -->
+        <div class="relative w-full md:w-80">
+            <input
+                type="text"
+                placeholder="Cari reservasi hotel..."
+                class="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 bg-white text-xs text-brand-text placeholder:text-brand-muted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition duration-200">
+            <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        </div>
+    </div>
 
-                        <td class="px-4 py-2 text-left">{{ $booking->hotel->nama ?? '-' }}</td>
-                        <td class="px-4 py-2 text-left">{{ $booking->nama }}</td>
-                        <td class="px-4 py-2 text-left">{{ $booking->email }}</td>
-                        <td class="px-4 py-2 text-left">{{ $booking->telepon }}</td>
-                        <td class="px-4 py-2">{{ $booking->check_in }}</td>
-                        <td class="px-4 py-2">{{ $booking->check_out }}</td>
-                        <td class="px-4 py-2">{{ $booking->tipe_kamar }}</td>
-
-                        {{-- Catatan --}}
-                        <td class="px-4 py-2 text-left max-w-[150px] break-words">
-                            @if(strlen($booking->catatan ?? '') > 5)
-                                <span id="note-{{ $booking->id }}" class="block overflow-hidden" style="max-height:3em;">
-                                    {{ Str::limit($booking->catatan, 100) }}
-                                </span>
-                                <button onclick="toggleReadMore({{ $booking->id }})" class="text-blue-600 text-xs underline ml-1">Read more</button>
-                            @else
-                                {{ $booking->catatan ?? '-' }}
-                            @endif
-                        </td>
-
-                        {{-- Status Booking --}}
-                        <td class="px-4 py-2">
-                            <span class="px-2 py-1 rounded-lg text-xs font-semibold
-                                @if($booking->status == 'approved') bg-green-200 text-green-800
-                                @elseif($booking->status == 'pending') bg-yellow-200 text-yellow-800
-                                @elseif($booking->status == 'cancelled') bg-red-200 text-red-800
-                                @endif">
-
-                                {{ ucfirst($booking->status) }}
-                            </span>
-                        </td>
-
-                        {{-- Payment Method --}}
-                        <td class="px-4 py-2">
-                            {{ $booking->payment_method ?? '-' }}
-                        </td>
-
-                        {{-- Total Pembayaran --}}
-                        <td class="px-4 py-2">
-                            {{ $booking->payment_amount ? 'Rp ' . number_format($booking->payment_amount, 0, ',', '.') : '-' }}
-                        </td>
-
-                        {{-- Bukti Pembayaran --}}
-                        <td class="px-4 py-2">
-                            @if($booking->payment_proof)
-                                <a href="{{ asset('storage/payment_proof/' . $booking->payment_proof) }}" 
-                                   target="_blank" class="text-blue-600 underline text-sm">
-                                    Lihat Bukti
-                                </a>
-                            @else
-                                -
-                            @endif
-                        </td>
-
-                        {{-- Aksi --}}
-                        <td class="px-4 py-2">
-                            <div class="flex items-center justify-center gap-2">
-
-                                {{-- Edit Booking --}}
-                                <a href="{{ route('admin.hotel-bookings.edit', $booking->id) }}" 
-                                   class="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-lg transition">
-                                    ✏️
-                                </a>
-
-                                {{-- Delete --}}
-                                <form action="{{ route('admin.hotel-bookings.destroy', $booking->id) }}" 
-                                      method="POST" 
-                                      onsubmit="return confirm('Yakin ingin menghapus booking ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-lg">
-                                        🗑️
-                                    </button>
-                                </form>
-
-                                {{-- Update Pembayaran --}}
-                                <a href="{{ route('admin.hotel-bookings.payment', $booking->id) }}"
-                                   class="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-lg transition">
-                                   💳
-                                </a>
-
-                            </div>
-                        </td>
-
+    <!-- TABLE CONTAINER (Flat & Clean border system) -->
+    <div class="border border-gray-100 rounded-2xl overflow-hidden bg-white">
+        <div class="overflow-x-auto">
+            <table id="bookingTable" class="w-full border-collapse text-left text-sm text-gray-700 min-w-[1550px]">
+                <thead>
+                    <tr class="bg-gray-50/75 border-b border-gray-100">
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Hotel
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Nama Pemesan
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Kontak / Email
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Check In
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Check Out
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Tipe Kamar
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted max-w-[150px]">
+                            Catatan
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Status
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Metode
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Jumlah
+                        </th>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-brand-muted">
+                            Bukti
+                        </th>
+                        <th class="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wider text-brand-muted w-36">
+                            Aksi
+                        </th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
 
-        <div class="p-4 flex justify-center border-t">
+                <tbody class="divide-y divide-gray-100">
+                    @foreach($bookings as $booking)
+                        <tr class="hover:bg-slate-50/40 transition duration-150">
+                            
+                            <!-- HOTEL -->
+                            <td class="px-5 py-4 font-semibold text-brand-dark">
+                                {{ $booking->hotel->nama ?? '-' }}
+                            </td>
+
+                            <!-- NAMA -->
+                            <td class="px-5 py-4 font-medium text-brand-text">
+                                {{ $booking->nama }}
+                            </td>
+
+                            <!-- KONTAK -->
+                            <td class="px-5 py-4">
+                                <div class="text-xs">
+                                    <p class="font-medium text-slate-700">{{ $booking->telepon }}</p>
+                                    <p class="text-brand-muted mt-0.5">{{ $booking->email }}</p>
+                                </div>
+                            </td>
+
+                            <!-- CHECK IN -->
+                            <td class="px-5 py-4 text-xs font-medium text-brand-dark">
+                                {{ $booking->check_in }}
+                            </td>
+
+                            <!-- CHECK OUT -->
+                            <td class="px-5 py-4 text-xs font-medium text-brand-dark">
+                                {{ $booking->check_out }}
+                            </td>
+
+                            <!-- TIPE KAMAR -->
+                            <td class="px-5 py-4 text-xs font-medium text-brand-muted">
+                                {{ $booking->tipe_kamar }}
+                            </td>
+
+                            <!-- CATATAN -->
+                            <td class="px-5 py-4 max-w-[150px]">
+                                @if(strlen($booking->catatan ?? '') > 5)
+                                    <div class="text-xs leading-relaxed">
+                                        <span id="note-{{ $booking->id }}" class="block overflow-hidden" style="max-height:3em;">
+                                            {{ Str::limit($booking->catatan, 100) }}
+                                        </span>
+                                        <button onclick="toggleReadMore({{ $booking->id }})" class="text-brand-accent hover:text-brand-dark font-bold underline mt-1 transition cursor-pointer">
+                                            Selengkapnya
+                                        </button>
+                                    </div>
+                                @else
+                                    <span class="text-xs text-brand-muted">{{ $booking->catatan ?? '-' }}</span>
+                                @endif
+                            </td>
+
+                            <!-- STATUS -->
+                            <td class="px-5 py-4">
+                                @if($booking->status == 'approved')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100">
+                                        Approved
+                                    </span>
+                                @elseif($booking->status == 'pending')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100">
+                                        Pending
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-medium border border-red-100">
+                                        Cancelled
+                                    </span>
+                                @endif
+                            </td>
+
+                            <!-- METHOD -->
+                            <td class="px-5 py-4 text-xs text-slate-700 font-medium">
+                                {{ $booking->payment_method ?? '-' }}
+                            </td>
+
+                            <!-- JUMLAH -->
+                            <td class="px-5 py-4 text-xs font-bold text-slate-900">
+                                {{ $booking->payment_amount ? 'Rp ' . number_format($booking->payment_amount, 0, ',', '.') : '-' }}
+                            </td>
+
+                            <!-- PROOF -->
+                            <td class="px-5 py-4">
+                                @if($booking->payment_proof)
+                                    <a href="{{ asset('storage/payment_proof/' . $booking->payment_proof) }}" 
+                                       target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-brand-accent bg-brand-bg hover:bg-brand-accent/15 border border-brand-accent/20 text-xs font-semibold transition">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        Bukti
+                                    </a>
+                                @else
+                                    <span class="text-xs text-brand-muted">-</span>
+                                @endif
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td class="px-5 py-4">
+                                <div class="flex items-center justify-center gap-2">
+                                    <!-- EDIT -->
+                                    <a href="{{ route('admin.hotel-bookings.edit', $booking->id) }}" 
+                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/50 transition cursor-pointer"
+                                       title="Edit">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </a>
+
+                                    <!-- DELETE -->
+                                    <form action="{{ route('admin.hotel-bookings.destroy', $booking->id) }}" 
+                                          method="POST" 
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus booking hotel ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" 
+                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200/50 transition cursor-pointer"
+                                                title="Hapus">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- UPDATE PAYMENT -->
+                                    <a href="{{ route('admin.hotel-bookings.payment', $booking->id) }}"
+                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-brand-accent bg-brand-bg hover:bg-brand-accent/15 border border-brand-accent/20 transition cursor-pointer"
+                                       title="Update Pembayaran">
+                                        <i data-lucide="credit-card" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                            </td>
+
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="px-6 py-4 border-t border-gray-100 flex justify-start">
             {{ $bookings->onEachSide(1)->links('pagination.custom-amber') }}
         </div>
     </div>
+
 </div>
 
 <script>
